@@ -39,7 +39,9 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: fuzz
-      - uses: taiki-e/install-action@cargo-fuzz
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-fuzz
       - name: Seed corpora from the CommonMark spec
         run: node fuzz/seed.mjs
       - name: Run each target for 30 s
