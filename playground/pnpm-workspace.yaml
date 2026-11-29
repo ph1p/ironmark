@@ -2,7 +2,7 @@ allowBuilds:
   esbuild: true
 overrides:
   "@codemirror/state": 6.7.6
-  "@codemirror/view": 6.43.15
+  "@codemirror/view": 6.44.2
 minimumReleaseAgeExclude:
   - "@typescript/typescript-aix-ppc64@7.0.2"
   - "@typescript/typescript-darwin-arm64@7.0.2"
@@ -28,4 +28,4 @@ minimumReleaseAgeExclude:
   - "@uiw/react-codemirror@4.25.11"
   - typescript@7.0.2
   - "@lezer/highlight@1.2.5"
-  - "@codemirror/view@6.43.15"
+  - "@codemirror/view@6.44.2"
