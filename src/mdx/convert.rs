@@ -663,34 +663,27 @@ impl Converter<'_> {
     }
 
     /// Rewrite an `export default …` statement (the layout) to
-    /// `const MDXLayout = …`, as `@mdx-js/mdx` does. Lines are matched by
-    /// prefix, without a JS lexer, so one inside a template literal also counts.
+    /// `const MDXLayout = …`, as `@mdx-js/mdx` does.
     fn esm_layout<'l>(
         &mut self,
         lit: &'l str,
         pos: Option<usize>,
     ) -> Result<std::borrow::Cow<'l, str>, MdxError> {
-        let mut line_start = 0;
-        for line in lit.split_inclusive('\n') {
-            if let Some(rest) = line.strip_prefix("export default")
-                && rest.starts_with(|c: char| c.is_ascii_whitespace())
-            {
-                if self.layout {
-                    return Err(MdxError::new(
-                        "cannot specify multiple layouts (a second `export default`)",
-                    )
-                    .at(self.src, pos.map(|p| p + line_start)));
-                }
-                self.layout = true;
-                let mut out = String::with_capacity(lit.len() + 8);
-                out.push_str(&lit[..line_start]);
-                out.push_str("const MDXLayout = ");
-                out.push_str(&lit[line_start + line.len() - rest.trim_start().len()..]);
-                return Ok(out.into());
-            }
-            line_start += line.len();
+        let Some((start, value)) = find_export_default(lit) else {
+            return Ok(lit.into());
+        };
+        if self.layout {
+            return Err(MdxError::new(
+                "cannot specify multiple layouts (a second `export default`)",
+            )
+            .at(self.src, pos.map(|p| p + start)));
         }
-        Ok(lit.into())
+        self.layout = true;
+        let mut out = String::with_capacity(lit.len() + 8);
+        out.push_str(&lit[..start]);
+        out.push_str("const MDXLayout = ");
+        out.push_str(&lit[value..]);
+        Ok(out.into())
     }
 
     /// Record the component a JSX tag refers to: a capitalised name or the
@@ -709,6 +702,72 @@ impl Converter<'_> {
             self.references.push(root.to_string());
         }
     }
+}
+
+/// Byte offsets of the first `export default` statement in an ESM block that
+/// starts a line outside strings, template literals and comments, and of the
+/// value after it.
+fn find_export_default(esm: &str) -> Option<(usize, usize)> {
+    const KEYWORD: &str = "export default";
+    let b = esm.as_bytes();
+    // Brace depth of each open `${…}`, innermost last; inside one the scanner
+    // is in code, and its closing `}` resumes the template literal.
+    let mut templates: Vec<usize> = Vec::new();
+    let mut depth = 0usize;
+    let mut in_template = false;
+    let mut i = 0;
+    while i < b.len() {
+        if in_template {
+            match b[i] {
+                b'\\' => i += 1,
+                b'`' => in_template = false,
+                b'$' if b.get(i + 1) == Some(&b'{') => {
+                    templates.push(depth);
+                    depth += 1;
+                    in_template = false;
+                    i += 1;
+                }
+                _ => {}
+            }
+            i += 1;
+            continue;
+        }
+        if (i == 0 || b[i - 1] == b'\n')
+            && templates.is_empty()
+            && let Some(rest) = esm[i..].strip_prefix(KEYWORD)
+            && rest.starts_with(|c: char| c.is_ascii_whitespace())
+        {
+            return Some((i, esm.len() - rest.trim_start().len()));
+        }
+        match b[i] {
+            q @ (b'"' | b'\'') => {
+                i += 1;
+                while i < b.len() && b[i] != q && b[i] != b'\n' {
+                    i += if b[i] == b'\\' { 2 } else { 1 };
+                }
+            }
+            b'`' => in_template = true,
+            b'/' if b.get(i + 1) == Some(&b'/') => {
+                i = memchr::memchr(b'\n', &b[i..]).map_or(b.len(), |e| i + e);
+                continue;
+            }
+            b'/' if b.get(i + 1) == Some(&b'*') => {
+                i = esm[i + 2..].find("*/").map_or(b.len(), |e| i + 2 + e + 2);
+                continue;
+            }
+            b'{' => depth += 1,
+            b'}' => {
+                depth = depth.saturating_sub(1);
+                if templates.last() == Some(&depth) {
+                    templates.pop();
+                    in_template = true;
+                }
+            }
+            _ => {}
+        }
+        i += 1;
+    }
+    None
 }
 
 /// Identifiers in the ESM block, skipping strings and comments. Used as a
@@ -1141,6 +1200,23 @@ mod tests {
         )
         .unwrap_err();
         assert_eq!((err.line(), err.column()), (Some(3), Some(1)));
+
+        // Inside a template literal or comment it is text, not the layout.
+        for esm in [
+            "export const s = `\nexport default x\n`",
+            "export const s = `${`\nexport default x\n`}`",
+            "export const a = 1 /*\nexport default x\n*/",
+        ] {
+            let out = render_jsx(&format!("{esm}\n\n# x"), &ParseOptions::default()).unwrap();
+            assert!(!out.layout, "{esm}");
+            assert_eq!(out.esm, esm);
+        }
+        let out = render_jsx(
+            "export const s = `${a}`\nexport default L\n\n# x",
+            &ParseOptions::default(),
+        )
+        .unwrap();
+        assert!(out.esm.ends_with("const MDXLayout = L"), "{}", out.esm);
     }
 
     #[test]
