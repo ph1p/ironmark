@@ -29,3 +29,5 @@ minimumReleaseAgeExclude:
   - typescript@7.0.2
   - "@lezer/highlight@1.2.5"
   - "@codemirror/view@6.44.2"
+  - vite@8.4.1
+  - "@vitejs/plugin-react@6.3.1"

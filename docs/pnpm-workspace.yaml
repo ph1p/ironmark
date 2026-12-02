@@ -2,3 +2,5 @@ allowBuilds:
   esbuild: true
   es5-ext: false
   vue-demi: false
+minimumReleaseAgeExclude:
+  - vite@8.4.1
