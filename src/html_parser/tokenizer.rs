@@ -263,7 +263,7 @@ impl<'a> HtmlTokenizer<'a> {
         let name = lowercase_cow(name);
 
         // Void elements are always self-closing
-        if is_void_element(&name) {
+        if crate::html::is_void_element(&name) {
             self_closing = true;
         }
 
@@ -427,27 +427,6 @@ fn lowercase_cow(name: &str) -> Cow<'_, str> {
 /// never be interpreted as markup or emitted as document text.
 fn is_raw_text_element(name: &str) -> bool {
     matches!(name, "script" | "style" | "textarea" | "title" | "template")
-}
-
-/// Check if a (lowercase) tag name is a void element (self-closing).
-fn is_void_element(name: &str) -> bool {
-    matches!(
-        name,
-        "area"
-            | "base"
-            | "br"
-            | "col"
-            | "embed"
-            | "hr"
-            | "img"
-            | "input"
-            | "link"
-            | "meta"
-            | "param"
-            | "source"
-            | "track"
-            | "wbr"
-    )
 }
 
 #[cfg(test)]

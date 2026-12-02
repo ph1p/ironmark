@@ -387,7 +387,8 @@ export declare function markdownToAnsi(input: MarkdownInput, options?: AnsiOptio
  * @param input - MDX source.
  * @param options - Optional parse options, plus `components` / `providerImportSource`.
  * @returns ESM, JSX body, and a ready-to-bundle module.
- * @throws Error when JSX tags are unbalanced or unterminated.
+ * @throws Error when JSX tags are unbalanced or unterminated; it carries 1-based
+ *   `line` and `column` properties when the position is known.
  *
  * @example
  * ```ts

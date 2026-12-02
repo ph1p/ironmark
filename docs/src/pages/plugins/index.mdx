@@ -68,11 +68,13 @@ The value is serialized with `JSON.stringify`, so dates become strings.
 
 ## Errors
 
-Compile errors name the file and the problem, for example:
+Compile errors name the file, the position and the problem, for example:
 
 ```text
-guide.mdx: expected a closing tag for `<Note>` before the end of the document
+guide.mdx:12:1: expected a closing tag for `<Note>` before the end of the document
 ```
+
+The error's `loc` (`{ file, line, column }`) lets Vite, Rollup and esbuild point their error overlay at the tag.
 
 ## TypeScript
 

@@ -8,6 +8,7 @@
 | `{year}`, `{props.items.map(…)}`             | Expression, inline or as its own block                                 |
 | `<A x={1} {...rest} b={<C />} />`            | Expression, spread and element attribute values                        |
 | `<a.b>`, `<svg:rect>`, `<>…</>`              | Member names, namespaces, fragments                                    |
+| `export default Layout`                      | A layout that wraps the document, as in `@mdx-js/mdx`                  |
 
 Markdown works inside components when it is separated from the tags by blank lines:
 
@@ -35,6 +36,9 @@ Mismatched or unclosed tags are errors: `MdxError` in Rust, a thrown `Error` in 
 
 - ``unexpected closing tag `</B>`, expected `</A>` ``
 - ``expected a closing tag for `<Note>` before the end of the document``
+- ``expected a closing tag for `<Badge>` before the end of `<p>` `` (an inline element must close in the paragraph it opens in)
+
+Errors carry the line and column of the tag at fault: `MdxError::line()` / `column()` in Rust (1-based, counting front matter), and `line` / `column` properties on the JavaScript `Error`.
 
 ## Known limits
 

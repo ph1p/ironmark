@@ -58,11 +58,16 @@ pub struct MdxOutput {
     pub references: Vec<String>,
     /// See [`JsxOptions::provider_import_source`].
     pub provider_import_source: Option<String>,
+    /// Whether the ESM sets a layout with `export default`. That statement is
+    /// rewritten to `const MDXLayout = …` in [`esm`](Self::esm), and
+    /// [`to_module`](Self::to_module) wraps the content in it, as `@mdx-js/mdx` does.
+    pub layout: bool,
 }
 
 impl MdxOutput {
     /// Assemble a JavaScript module: the ESM statements followed by
     /// `export default function MDXContent(props) { return <>…</>; }`.
+    /// A layout from `export default` in the document wraps the content.
     ///
     /// The module still contains JSX, so it needs a JSX transform (esbuild,
     /// Babel, SWC, Oxc, TypeScript) before it runs. Without components mode,
@@ -85,7 +90,13 @@ impl MdxOutput {
         }
         if !self.components {
             out.push_str("export default function MDXContent(props) {\n  return ");
-            out.push_str(&self.jsx);
+            if self.layout {
+                out.push_str("<MDXLayout {...props}>");
+                out.push_str(&self.jsx);
+                out.push_str("</MDXLayout>");
+            } else {
+                out.push_str(&self.jsx);
+            }
             out.push_str(";\n}\n");
             return out;
         }
@@ -117,9 +128,14 @@ impl MdxOutput {
         }
         out.push_str("  return ");
         out.push_str(&self.jsx);
-        out.push_str(";\n}\n\nexport default function MDXContent(props = {}) {\n  const { wrapper: MDXLayout } = {");
-        out.push_str(provide);
-        out.push_str("...props.components};\n  return MDXLayout ? <MDXLayout {...props}><_createMdxContent {...props} /></MDXLayout> : _createMdxContent(props);\n}\n");
+        out.push_str(";\n}\n\nexport default function MDXContent(props = {}) {\n");
+        // A layout exported by the document wins over `components.wrapper`.
+        if !self.layout {
+            out.push_str("  const { wrapper: MDXLayout } = {");
+            out.push_str(provide);
+            out.push_str("...props.components};\n");
+        }
+        out.push_str("  return MDXLayout ? <MDXLayout {...props}><_createMdxContent {...props} /></MDXLayout> : _createMdxContent(props);\n}\n");
         if !self.references.is_empty() {
             out.push_str("\nfunction _missingMdxReference(id) {\n  throw new Error(\"Expected component `\" + id + \"` to be defined: you likely forgot to import, pass, or provide it.\");\n}\n");
         }
@@ -131,25 +147,56 @@ impl MdxOutput {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct MdxError {
     message: String,
+    /// 1-based line and column (in characters) of the construct at fault.
+    position: Option<(usize, usize)>,
 }
 
 impl MdxError {
     fn new(message: impl Into<String>) -> Self {
         Self {
             message: message.into(),
+            position: None,
         }
+    }
+
+    fn at(mut self, src: &str, offset: Option<usize>) -> Self {
+        self.position = offset.map(|o| line_column(src, o));
+        self
     }
 
     /// Human-readable description of the problem.
     pub fn message(&self) -> &str {
         &self.message
     }
+
+    /// 1-based line of the construct at fault, when it could be located in the source.
+    pub fn line(&self) -> Option<usize> {
+        self.position.map(|(l, _)| l)
+    }
+
+    /// 1-based column (counted in characters) of the construct at fault, when known.
+    pub fn column(&self) -> Option<usize> {
+        self.position.map(|(_, c)| c)
+    }
 }
 
 impl fmt::Display for MdxError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "MDX error: {}", self.message)
+        match self.position {
+            Some((line, column)) => write!(f, "MDX error at {line}:{column}: {}", self.message),
+            None => write!(f, "MDX error: {}", self.message),
+        }
     }
+}
+
+/// 1-based line and character column of byte `offset` in `src`.
+fn line_column(src: &str, offset: usize) -> (usize, usize) {
+    let before = &src[..offset];
+    let line_start = before.rfind('\n').map_or(0, |i| i + 1);
+    (
+        memchr::memchr_iter(b'\n', before.as_bytes()).count() + 1,
+        before[line_start..].chars().count() + 1,
+    )
 }
 
 impl std::error::Error for MdxError {}
@@ -243,7 +290,10 @@ fn compile(
         ..*options
     };
     let html = crate::block::render_html_impl(markdown, &opts, true);
-    convert(&html, jsx)
+    // Error positions count from the top of the file; the body starts after any front matter.
+    let (_, body) = crate::block::split_input(markdown, &opts, usize::MAX);
+    let start = body.as_ptr() as usize - markdown.as_ptr() as usize;
+    convert(&html, markdown, start, jsx, mdx)
 }
 
 /// One lexical unit of sentinel-annotated HTML.
@@ -342,6 +392,23 @@ fn tag_name(lit: &str) -> &str {
     &s[..end]
 }
 
+/// JSX name for an HTML tag. HTML tag names are case-insensitive but JSX
+/// reads a capitalised name as a component, so `<DIV>` becomes `div`; mixed
+/// case past the first letter (SVG's `linearGradient`) is kept.
+fn html_tag_name(name: &str) -> std::borrow::Cow<'_, str> {
+    if name.starts_with(|c: char| c.is_ascii_uppercase()) {
+        name.to_ascii_lowercase().into()
+    } else {
+        name.into()
+    }
+}
+
+/// Whether a tag can be written as `_components.<name>`: a plain identifier,
+/// not a custom element (`my-el`) or namespaced name (`svg:rect`).
+fn is_routable(name: &str) -> bool {
+    !name.is_empty() && name.bytes().all(|b| b.is_ascii_alphanumeric())
+}
+
 /// Whether a token is layout-level: block HTML tags and flow/ESM pieces.
 fn is_block_tok(t: Option<&Tok<'_>>) -> bool {
     match t {
@@ -352,30 +419,57 @@ fn is_block_tok(t: Option<&Tok<'_>>) -> bool {
     }
 }
 
-struct Converter {
+/// An element that is open while converting.
+struct Open {
+    name: String,
+    /// Byte offset of its opening tag in the source, when known.
+    pos: Option<usize>,
+    /// Written by ironmark's renderer (a paragraph, list item, …), not by the author.
+    generated: bool,
+}
+
+struct Converter<'a> {
     out: String,
     esm: String,
+    /// The Markdown source, to locate MDX pieces for error positions.
+    src: &'a str,
+    /// Source offset after the last located MDX piece; pieces render in
+    /// document order, so each search continues from here.
+    cursor: usize,
+    /// MDX mode: every HTML tag comes from the renderer, never from the author.
+    mdx: bool,
     /// Open elements (HTML and JSX alike), innermost last, for nesting checks.
-    stack: Vec<String>,
+    stack: Vec<Open>,
     /// Depth of open `<pre>` elements: text inside becomes JS string literals.
     pre_depth: usize,
     /// Components mode: markdown tags are written as `_components.<tag>`.
     components: bool,
     elements: Vec<String>,
     references: Vec<String>,
+    layout: bool,
 }
 
-fn convert(html: &str, jsx: &JsxOptions) -> Result<MdxOutput, MdxError> {
+fn convert(
+    html: &str,
+    src: &str,
+    start: usize,
+    jsx: &JsxOptions,
+    mdx: bool,
+) -> Result<MdxOutput, MdxError> {
     let components = jsx.components || jsx.provider_import_source.is_some();
     let toks = tokenize(html)?;
     let mut c = Converter {
         out: String::with_capacity(html.len() + html.len() / 4 + 8),
         esm: String::new(),
+        src,
+        cursor: start,
+        mdx,
         stack: Vec::new(),
         pre_depth: 0,
         components,
         elements: Vec::new(),
         references: Vec::new(),
+        layout: false,
     };
     c.out.push_str("<>\n");
     for (idx, tok) in toks.iter().enumerate() {
@@ -390,8 +484,10 @@ fn convert(html: &str, jsx: &JsxOptions) -> Result<MdxOutput, MdxError> {
     }
     if let Some(open) = c.stack.last() {
         return Err(MdxError::new(format!(
-            "expected a closing tag for `<{open}>` before the end of the document"
-        )));
+            "expected a closing tag for `<{}>` before the end of the document",
+            open.name
+        ))
+        .at(src, open.pos));
     }
     while c.out.ends_with('\n') {
         c.out.pop();
@@ -406,24 +502,67 @@ fn convert(html: &str, jsx: &JsxOptions) -> Result<MdxOutput, MdxError> {
         elements: c.elements,
         references: c.references,
         provider_import_source: jsx.provider_import_source.clone(),
+        layout: c.layout,
     })
 }
 
-impl Converter {
-    fn open(&mut self, name: &str) {
-        self.stack.push(name.to_string());
+impl Converter<'_> {
+    /// Source offset of an MDX piece: the next occurrence after the previous
+    /// piece, else the first one before it (pieces moved out of order, such as
+    /// footnotes). `None` when the literal is not verbatim in the source (a
+    /// multi-line tag inside a blockquote loses its `>` markers).
+    fn locate(&mut self, lit: &str) -> Option<usize> {
+        if lit.is_empty() {
+            return None;
+        }
+        if let Some(off) = self.src.get(self.cursor..).and_then(|s| s.find(lit)) {
+            let pos = self.cursor + off;
+            self.cursor = pos + lit.len();
+            return Some(pos);
+        }
+        self.src.get(..self.cursor).and_then(|s| s.find(lit))
     }
 
-    fn close(&mut self, name: &str) -> Result<(), MdxError> {
-        match self.stack.pop() {
-            Some(open) if open == name => Ok(()),
-            Some(open) => Err(MdxError::new(format!(
-                "unexpected closing tag `</{name}>`, expected `</{open}>`"
-            ))),
-            None => Err(MdxError::new(format!(
+    fn open(&mut self, name: &str, pos: Option<usize>, generated: bool) {
+        self.stack.push(Open {
+            name: name.to_string(),
+            pos,
+            generated,
+        });
+    }
+
+    fn close(&mut self, name: &str, pos: Option<usize>, generated: bool) -> Result<(), MdxError> {
+        let Some(open) = self.stack.pop() else {
+            return Err(MdxError::new(format!(
                 "unexpected closing tag `</{name}>` with no open element"
-            ))),
+            ))
+            .at(self.src, pos));
+        };
+        if open.name == name {
+            return Ok(());
         }
+        let err = if generated {
+            // The renderer closes a block (`</p>`) while a JSX element the
+            // author opened in it is still open.
+            MdxError::new(format!(
+                "expected a closing tag for `<{}>` before the end of `<{name}>`",
+                open.name
+            ))
+            .at(self.src, open.pos)
+        } else if open.generated {
+            MdxError::new(format!(
+                "unexpected closing tag `</{name}>` inside `<{}>`: open and close an element in the same block",
+                open.name
+            ))
+            .at(self.src, pos)
+        } else {
+            MdxError::new(format!(
+                "unexpected closing tag `</{name}>`, expected `</{}>`",
+                open.name
+            ))
+            .at(self.src, pos.or(open.pos))
+        };
+        Err(err)
     }
 
     fn text(&mut self, t: &str, prev: Option<&Tok<'_>>, next: Option<&Tok<'_>>) {
@@ -457,34 +596,34 @@ impl Converter {
     }
 
     fn html_tag(&mut self, h: &str) -> Result<(), MdxError> {
-        let name = tag_name(h);
+        let raw = tag_name(h);
+        let name = html_tag_name(raw);
+        let routed = self.components && is_routable(&name);
+        // Raw HTML (plain Markdown only) is the author's; MDX-mode tags are ironmark's.
+        let generated = self.mdx;
         if h.starts_with("</") {
-            self.close(name)?;
+            self.close(&name, None, generated)?;
             if name == "pre" {
                 self.pre_depth = self.pre_depth.saturating_sub(1);
             }
-            if self.components {
-                self.out.push_str("</_components.");
-                self.out.push_str(name);
-                self.out.push('>');
-            } else {
-                self.out.push_str(h);
-            }
+            self.out
+                .push_str(if routed { "</_components." } else { "</" });
+            self.out.push_str(&name);
+            self.out.push('>');
             return Ok(());
         }
-        let self_closing = h.ends_with("/>");
-        let is_void = matches!(name, "br" | "hr" | "img" | "input");
-        let prefix = if self.components {
-            if !self.elements.iter().any(|e| e == name) {
+        let self_close = h.ends_with("/>") || crate::html::is_void_element(&name);
+        let prefix = if routed {
+            if !self.elements.iter().any(|e| *e == name) {
                 self.elements.push(name.to_string());
             }
             "_components."
         } else {
             ""
         };
-        push_jsx_attrs(&mut self.out, h, prefix, name, self_closing || is_void);
-        if !(self_closing || is_void) {
-            self.open(name);
+        push_jsx_attrs(&mut self.out, h, prefix, &name, self_close);
+        if !self_close {
+            self.open(&name, None, generated);
             if name == "pre" {
                 self.pre_depth += 1;
             }
@@ -493,41 +632,77 @@ impl Converter {
     }
 
     fn mdx(&mut self, marker: char, lit: &str) -> Result<(), MdxError> {
+        let pos = self.locate(lit);
         match marker {
             'M' => {
+                let lit = self.esm_layout(lit, pos)?;
                 if !self.esm.is_empty() {
                     self.esm.push('\n');
                 }
-                self.esm.push_str(lit);
+                self.esm.push_str(&lit);
                 return Ok(());
             }
             'o' | 'O' => {
                 let name = tag_name(lit);
                 self.reference(name);
-                self.open(name);
+                self.open(name, pos, false);
             }
-            'c' | 'C' => self.close(tag_name(lit))?,
+            'c' | 'C' => self.close(tag_name(lit), pos, false)?,
             's' | 'S' => self.reference(tag_name(lit)),
             'e' | 'E' => {}
             _ => {
                 let head: String = lit.chars().take(40).collect();
                 return Err(MdxError::new(format!(
                     "unterminated MDX construct starting at `{head}`"
-                )));
+                ))
+                .at(self.src, pos));
             }
         }
         self.out.push_str(lit);
         Ok(())
     }
 
+    /// Rewrite an `export default …` statement (the layout) to
+    /// `const MDXLayout = …`, as `@mdx-js/mdx` does. Lines are matched by
+    /// prefix, without a JS lexer, so one inside a template literal also counts.
+    fn esm_layout<'l>(
+        &mut self,
+        lit: &'l str,
+        pos: Option<usize>,
+    ) -> Result<std::borrow::Cow<'l, str>, MdxError> {
+        let mut line_start = 0;
+        for line in lit.split_inclusive('\n') {
+            if let Some(rest) = line.strip_prefix("export default")
+                && rest.starts_with(|c: char| c.is_ascii_whitespace())
+            {
+                if self.layout {
+                    return Err(MdxError::new(
+                        "cannot specify multiple layouts (a second `export default`)",
+                    )
+                    .at(self.src, pos.map(|p| p + line_start)));
+                }
+                self.layout = true;
+                let mut out = String::with_capacity(lit.len() + 8);
+                out.push_str(&lit[..line_start]);
+                out.push_str("const MDXLayout = ");
+                out.push_str(&lit[line_start + line.len() - rest.trim_start().len()..]);
+                return Ok(out.into());
+            }
+            line_start += line.len();
+        }
+        Ok(lit.into())
+    }
+
     /// Record the component a JSX tag refers to: a capitalised name or the
     /// root of a member name (`<Foo.Bar>` → `Foo`). Lowercase and custom
-    /// element names (`<div>`, `<my-el>`) are literal tags, as in MDX.
+    /// element names (`<div>`, `<my-el>`) are literal tags, as in MDX, and
+    /// `props` (`<props.Icon />`) is the content function's own parameter.
     fn reference(&mut self, name: &str) {
         let root = name.split('.').next().unwrap_or("");
         let component = name.contains('.') || root.starts_with(|c: char| c.is_ascii_uppercase());
         if component
             && !root.is_empty()
+            && !matches!(root, "props" | "_components")
             && !root.contains(['-', ':'])
             && !self.references.iter().any(|r| r == root)
         {
@@ -583,7 +758,8 @@ fn push_jsx_attrs(out: &mut String, h: &str, prefix: &str, name: &str, self_clos
         .unwrap_or(h)
         .trim_end_matches('>')
         .trim_end_matches('/');
-    let mut rest = inner[name.len()..].trim_start();
+    // `name` differs from the tag literal only in ASCII case, so its length matches.
+    let mut rest = inner.get(name.len()..).unwrap_or("").trim_start();
     while !rest.is_empty() {
         let name_end = rest
             .find(|c: char| c == '=' || c.is_ascii_whitespace())
@@ -592,7 +768,7 @@ fn push_jsx_attrs(out: &mut String, h: &str, prefix: &str, name: &str, self_clos
         rest = &rest[name_end..];
         // Renderer output always double-quotes; raw HTML in plain Markdown may not.
         let mut value = None;
-        if let Some(r) = rest.strip_prefix('=') {
+        if let Some(r) = rest.trim_start().strip_prefix('=') {
             let r = r.trim_start();
             let (q, r) = match r.as_bytes().first() {
                 Some(&q @ (b'"' | b'\'')) => (Some(q as char), &r[1..]),
@@ -607,14 +783,19 @@ fn push_jsx_attrs(out: &mut String, h: &str, prefix: &str, name: &str, self_clos
             rest = r.get(close + usize::from(q.is_some())..).unwrap_or("");
         }
         rest = rest.trim_start();
-        let jsx_name = match attr {
-            "class" => "className",
-            "for" => "htmlFor",
-            other => other,
+        let lower: std::borrow::Cow<'_, str> = if attr.bytes().any(|b| b.is_ascii_uppercase()) {
+            attr.to_ascii_lowercase().into()
+        } else {
+            attr.into()
         };
+        // Inline event handlers are strings in HTML but functions in JSX:
+        // React rejects them, so they are dropped.
+        if attr.is_empty() || (lower.starts_with("on") && lower.len() > 2) {
+            continue;
+        }
         out.push(' ');
-        out.push_str(jsx_name);
-        match (attr, value) {
+        push_jsx_attr_name(out, attr, &lower);
+        match (&*lower, value) {
             ("checked" | "disabled", Some("")) | (_, None) => {}
             ("style", Some(v)) => push_style_object(out, v),
             (_, Some(v)) => {
@@ -631,7 +812,79 @@ fn push_jsx_attrs(out: &mut String, h: &str, prefix: &str, name: &str, self_clos
     out.push_str(if self_close { " />" } else { ">" });
 }
 
-/// `a-b: c; d: e` → `={{aB: "c", d: "e"}}`.
+/// JSX (React DOM) name of an HTML attribute: `class` → `className`,
+/// `tabindex` → `tabIndex`, `stroke-width` → `strokeWidth`, `xlink:href` →
+/// `xlinkHref`. `data-*` and `aria-*` keep their names.
+fn push_jsx_attr_name(out: &mut String, attr: &str, lower: &str) {
+    let mapped = match lower {
+        "class" => Some("className"),
+        "for" => Some("htmlFor"),
+        "accept-charset" => Some("acceptCharset"),
+        "accesskey" => Some("accessKey"),
+        "allowfullscreen" => Some("allowFullScreen"),
+        "autocomplete" => Some("autoComplete"),
+        "autofocus" => Some("autoFocus"),
+        "autoplay" => Some("autoPlay"),
+        "cellpadding" => Some("cellPadding"),
+        "cellspacing" => Some("cellSpacing"),
+        "charset" => Some("charSet"),
+        "colspan" => Some("colSpan"),
+        "contenteditable" => Some("contentEditable"),
+        "crossorigin" => Some("crossOrigin"),
+        "datetime" => Some("dateTime"),
+        "enctype" => Some("encType"),
+        "formaction" => Some("formAction"),
+        "frameborder" => Some("frameBorder"),
+        "hreflang" => Some("hrefLang"),
+        "http-equiv" => Some("httpEquiv"),
+        "inputmode" => Some("inputMode"),
+        "maxlength" => Some("maxLength"),
+        "minlength" => Some("minLength"),
+        "novalidate" => Some("noValidate"),
+        "playsinline" => Some("playsInline"),
+        "readonly" => Some("readOnly"),
+        "referrerpolicy" => Some("referrerPolicy"),
+        "rowspan" => Some("rowSpan"),
+        "spellcheck" => Some("spellCheck"),
+        "srcdoc" => Some("srcDoc"),
+        "srclang" => Some("srcLang"),
+        "srcset" => Some("srcSet"),
+        "tabindex" => Some("tabIndex"),
+        "usemap" => Some("useMap"),
+        _ => None,
+    };
+    if let Some(mapped) = mapped {
+        out.push_str(mapped);
+        return;
+    }
+    if lower.starts_with("data-") || lower.starts_with("aria-") || !attr.contains(['-', ':']) {
+        out.push_str(attr);
+        return;
+    }
+    push_camel(out, attr, false);
+}
+
+/// Append `name` in camelCase: each `-` or `:` is dropped and the next
+/// character uppercased; with `lower_rest`, other characters are lowercased.
+fn push_camel(out: &mut String, name: &str, lower_rest: bool) {
+    let mut upper = false;
+    for ch in name.chars() {
+        if matches!(ch, '-' | ':') {
+            upper = true;
+        } else if upper {
+            out.push(ch.to_ascii_uppercase());
+            upper = false;
+        } else if lower_rest {
+            out.push(ch.to_ascii_lowercase());
+        } else {
+            out.push(ch);
+        }
+    }
+}
+
+/// A CSS declaration list as a JSX style object: `color: red; font-size: 2em`
+/// → `={{color: "red", fontSize: "2em"}}`. Custom properties (`--gap`) keep
+/// their name as a quoted key; a `-ms-` vendor prefix becomes `ms…`, as React expects.
 fn push_style_object(out: &mut String, css: &str) {
     out.push_str("={{");
     let mut first = true;
@@ -639,20 +892,23 @@ fn push_style_object(out: &mut String, css: &str) {
         let Some((prop, val)) = decl.split_once(':') else {
             continue;
         };
+        let prop = prop.trim();
+        if prop.is_empty() {
+            continue;
+        }
         if !first {
             out.push_str(", ");
         }
         first = false;
-        let mut upper = false;
-        for ch in prop.trim().chars() {
-            if ch == '-' {
-                upper = true;
-            } else if upper {
-                out.push(ch.to_ascii_uppercase());
-                upper = false;
+        if prop.starts_with("--") {
+            push_js_string(out, prop);
+        } else {
+            let prop = if prop.len() > 4 && prop[..4].eq_ignore_ascii_case("-ms-") {
+                &prop[1..]
             } else {
-                out.push(ch);
-            }
+                prop
+            };
+            push_camel(out, prop, true);
         }
         out.push_str(": ");
         push_js_string(out, &decode_entities(val.trim()));
@@ -775,7 +1031,7 @@ mod tests {
         assert!(out.references.is_empty());
         assert_eq!(
             out.jsx,
-            "<>\n<p>import X from 'y'</p>\n<p>Hi &#123;x&#125; <X /></p>\n</>"
+            "<>\n<p>import X from 'y'</p>\n<p>Hi &#123;x&#125; <x /></p>\n</>"
         );
         assert_eq!(
             md("<!-- note -->\n\n<div class='a' id=b title=\"c\">\n\nx<br>\n\n</div>").jsx,
@@ -792,6 +1048,153 @@ mod tests {
         assert_eq!(
             decode_entities("&lt;a&gt; &amp;&#123;&#x41;&bogus"),
             "<a> &{A&bogus"
+        );
+    }
+
+    fn plain(md: &str) -> String {
+        render_markdown_jsx(md, &ParseOptions::default(), &JsxOptions::default())
+            .unwrap()
+            .jsx
+    }
+
+    fn components(md: &str, mdx: bool) -> MdxOutput {
+        let opts = JsxOptions {
+            components: true,
+            ..JsxOptions::default()
+        };
+        let compile = if mdx {
+            render_jsx_with
+        } else {
+            render_markdown_jsx
+        };
+        compile(md, &ParseOptions::default(), &opts).unwrap()
+    }
+
+    #[test]
+    fn raw_html_attributes() {
+        assert_eq!(
+            plain("<td colspan=2 tabindex=1 readonly maxlength=3 onclick=\"x()\">a</td>"),
+            "<>\n<td colSpan=\"2\" tabIndex=\"1\" readOnly maxLength=\"3\">a</td>\n</>"
+        );
+        assert_eq!(
+            plain(
+                "<svg viewBox=\"0 0 1 1\" stroke-width=\"2\" xlink:href=\"#a\" data-x=\"1\"></svg>"
+            ),
+            "<>\n<p><svg viewBox=\"0 0 1 1\" strokeWidth=\"2\" xlinkHref=\"#a\" data-x=\"1\"></svg></p>\n</>"
+        );
+        assert_eq!(
+            plain("<span style=\"--gap: 1px; -ms-flex: 1; -webkit-box-flex: 2\">x</span>"),
+            "<>\n<p><span style={{\"--gap\": \"1px\", msFlex: \"1\", WebkitBoxFlex: \"2\"}}>x</span></p>\n</>"
+        );
+    }
+
+    #[test]
+    fn raw_html_tags() {
+        assert_eq!(plain("<DIV>x</div>"), "<>\n<div>x</div>\n</>");
+        assert_eq!(
+            plain("<video>\n<source src=a>\n<track src=b>\n</video>"),
+            "<>\n<video>{\"\\n\"}<source src=\"a\" />{\"\\n\"}<track src=\"b\" />{\"\\n\"}</video>\n</>"
+        );
+        let out = components("<my-el>x</my-el>", false);
+        assert_eq!(
+            out.jsx,
+            "<>\n<_components.p><my-el>x</my-el></_components.p>\n</>"
+        );
+        assert_eq!(out.elements, ["p"]);
+    }
+
+    #[test]
+    fn props_is_not_a_component() {
+        let out = components("<props.Icon />\n\n<Foo.Bar />", true);
+        assert_eq!(out.references, ["Foo"]);
+        assert!(!out.to_module().contains("const {props"));
+    }
+
+    #[test]
+    fn layout() {
+        let src =
+            "export const a = 1\nexport default function L({children}) { return children }\n\n# x";
+        let out = render_jsx(src, &ParseOptions::default()).unwrap();
+        assert!(out.layout);
+        assert_eq!(
+            out.esm,
+            "export const a = 1\nconst MDXLayout = function L({children}) { return children }"
+        );
+        let module = out.to_module();
+        assert_eq!(module.matches("export default").count(), 1, "{module}");
+        assert!(
+            module.contains("return <MDXLayout {...props}><>"),
+            "{module}"
+        );
+
+        let out = components("export default L\n\n# x", true);
+        let module = out.to_module();
+        assert!(!module.contains("wrapper"), "{module}");
+        assert!(
+            module.contains("<MDXLayout {...props}><_createMdxContent"),
+            "{module}"
+        );
+
+        let err = render_jsx(
+            "export default A\n\nexport default B",
+            &ParseOptions::default(),
+        )
+        .unwrap_err();
+        assert_eq!((err.line(), err.column()), (Some(3), Some(1)));
+    }
+
+    #[test]
+    fn error_positions() {
+        let at = |md: &str| {
+            let e = render_jsx(md, &ParseOptions::default()).unwrap_err();
+            (
+                e.line().unwrap(),
+                e.column().unwrap(),
+                e.message().to_string(),
+            )
+        };
+        assert_eq!(
+            at("# T\n\n<A>\n\n<B>\n\n</A>\n"),
+            (
+                7,
+                1,
+                "unexpected closing tag `</A>`, expected `</B>`".into()
+            )
+        );
+        assert_eq!(
+            at("# T\n\né <A> there\n"),
+            (
+                3,
+                3,
+                "expected a closing tag for `<A>` before the end of `<p>`".into()
+            )
+        );
+        assert_eq!(
+            at("<A>\n\ntext\n"),
+            (
+                1,
+                1,
+                "expected a closing tag for `<A>` before the end of the document".into()
+            )
+        );
+        assert_eq!(
+            at("x\n\n</A>"),
+            (
+                3,
+                1,
+                "unexpected closing tag `</A>` with no open element".into()
+            )
+        );
+        // Front matter lines count, and its text is never mistaken for the tag.
+        let opts = ParseOptions {
+            enable_frontmatter: true,
+            ..ParseOptions::default()
+        };
+        let e = render_jsx("---\nt: <A>\n---\n\n<A>\n", &opts).unwrap_err();
+        assert_eq!((e.line(), e.column()), (Some(5), Some(1)));
+        assert_eq!(
+            e.to_string(),
+            "MDX error at 5:1: expected a closing tag for `<A>` before the end of the document"
         );
     }
 }

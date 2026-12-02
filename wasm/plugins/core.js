@@ -7,6 +7,23 @@ const MDX_FILE = /\.mdx$/i;
 const ASSET_QUERY = /(?:^|&)(?:raw|url|inline|worker|sharedworker)(?:&|=|$)/;
 
 /**
+ * Turn a compile error into `file:line:column: message`. `loc` follows Rollup (1-based
+ * line, 0-based column), so `this.error(error)` in Rollup and Vite points the overlay at
+ * the source; `reason` is the message without the location, for esbuild's `text`.
+ *
+ * @param {Error & { line?: number, column?: number }} error
+ * @param {string} file
+ */
+function locate(error, file) {
+  const { line, column, message } = error;
+  const where = line ? `${file}:${line}:${column}` : file;
+  const located = new Error(`${where}: ${message}`, { cause: error });
+  if (line) located.loc = { file, line, column: column - 1 };
+  located.reason = message;
+  return located;
+}
+
+/**
  * Normalize plugin options once and return a compiler for `.md` and `.mdx` sources.
  * `.mdx` files compile as MDX; every other matched file compiles as plain Markdown.
  *
@@ -56,7 +73,7 @@ export function createCompiler(options = {}) {
       try {
         code = pragma + doc.jsx(mdx ? render : markdownRender).module;
       } catch (error) {
-        throw new Error(`${file}: ${error.message}`, { cause: error });
+        throw locate(error, file);
       }
       const raw = frontmatter || !mdx ? doc.frontmatter() : null;
       if (frontmatter) {

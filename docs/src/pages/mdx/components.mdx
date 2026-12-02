@@ -4,7 +4,7 @@ By default the output is plain JSX: every component must be imported by the docu
 
 - Markdown tags become `<_components.h1>`, so `props.components` can replace them (`{ h1: MyHeading, a: Link }`).
 - Capitalised components the document does not import are read from `props.components`. A missing one throws ``Expected component `Note` to be defined``.
-- `components.wrapper` wraps the whole document (a layout).
+- `components.wrapper` wraps the whole document (a layout). A layout the document exports itself (`export default Layout`) takes precedence.
 - `providerImportSource: "@mdx-js/react"` (implies `components`) also reads components from an `MDXProvider`, so the module works anywhere `@mdx-js/react` does, including Storybook docs.
 
 The [build tool plugins](/plugins) turn `components` on by default.

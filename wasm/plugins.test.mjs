@@ -19,8 +19,9 @@ const parseFrontmatter = (raw) => Object.fromEntries([raw.trim().split(": ")]);
 /** Collects `this.error()` calls the way Rollup and Vite do: by throwing. */
 const pluginContext = (meta = {}) => ({
   meta,
-  error(message) {
-    throw new Error(message);
+  // Rollup takes an error object; its `loc` points at the source.
+  error(error) {
+    throw error;
   },
 });
 
@@ -88,8 +89,15 @@ test("core: .md compiles as plain Markdown and exports html, headings, frontmatt
   assert.doesNotMatch(createCompiler().compile(SOURCE, "doc.mdx"), /export const (html|headings)/);
 });
 
-test("core: errors name the file", () => {
-  assert.throws(() => createCompiler().compile(BROKEN, "bad.mdx"), /^Error: bad\.mdx: .*<A>/);
+test("core: errors name the file and position", () => {
+  assert.throws(() => createCompiler().compile(BROKEN, "bad.mdx"), {
+    message: "bad.mdx:1:1: expected a closing tag for `<A>` before the end of the document",
+    loc: { file: "bad.mdx", line: 1, column: 0 },
+  });
+  // Front matter lines count toward the position.
+  assert.throws(() => createCompiler().compile("---\nt: 1\n---\n\nSee <A> here\n", "b.mdx"), {
+    message: "b.mdx:5:5: expected a closing tag for `<A>` before the end of `<p>`",
+  });
 });
 
 test("esbuild: onLoad returns JSX contents, or an error with its location", async () => {
@@ -116,7 +124,7 @@ test("esbuild: onLoad returns JSX contents, or an error with its location", asyn
     assert.match(ok.contents, /@jsxRuntime automatic/);
     const failed = await onLoad({ path: bad });
     assert.equal(failed.errors.length, 1);
-    assert.deepEqual(failed.errors[0].location, { file: bad });
+    assert.deepEqual(failed.errors[0].location, { file: bad, line: 1, column: 0 });
     assert.match(failed.errors[0].text, /<A>/);
     assert.doesNotMatch(failed.errors[0].text, /bad\.mdx/, "esbuild adds the file itself");
   } finally {
@@ -146,7 +154,7 @@ test("rollup: transform returns a JSX module and reports errors", () => {
   const result = plugin.transform.call(context, SOURCE, "/a/doc.mdx?v=1");
   assert.equal(result.moduleType, "jsx");
   assert.match(result.code, /@jsxImportSource react/);
-  assert.throws(() => plugin.transform.call(context, BROKEN, "/a/bad.mdx"), /\/a\/bad\.mdx: /);
+  assert.throws(() => plugin.transform.call(context, BROKEN, "/a/bad.mdx"), /\/a\/bad\.mdx:1:1: /);
 });
 
 test("webpack: loader compiles with rule options and caches one compiler per rule", () => {
@@ -165,7 +173,7 @@ test("webpack: loader compiles with rule options and caches one compiler per rul
   assert.match(webpack.call(context("", "/c.mdx"), SOURCE), /@jsxImportSource react/);
   webpack.call(context("", "/d.mdx"), SOURCE);
   assert.deepEqual(calls, [options, ""]);
-  assert.throws(() => webpack.call(context("", "/bad.mdx"), BROKEN), /\/bad\.mdx: /);
+  assert.throws(() => webpack.call(context("", "/bad.mdx"), BROKEN), /\/bad\.mdx:1:1: /);
 });
 
 const playgroundVite = existsSync(join(ROOT, "playground/node_modules/vite/package.json"));
@@ -181,7 +189,10 @@ test(
     const { code } = await plugin.transform.call(context, SOURCE, "/a/doc.mdx?import");
     assert.match(code, /from "react\/jsx-runtime"/);
     assert.doesNotMatch(code, /<X|<h1/);
-    await assert.rejects(plugin.transform.call(context, BROKEN, "/a/bad.mdx"), /\/a\/bad\.mdx: /);
+    await assert.rejects(
+      plugin.transform.call(context, BROKEN, "/a/bad.mdx"),
+      /\/a\/bad\.mdx:1:1: /,
+    );
   },
 );
 

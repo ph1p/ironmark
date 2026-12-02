@@ -30,7 +30,7 @@ export default function ironmark(options) {
       try {
         return { code: mdx.compile(source, id.split("?")[0]), map: null, moduleType: "jsx" };
       } catch (error) {
-        this.error(error.message);
+        this.error(error);
       }
     },
   };

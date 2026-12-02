@@ -20,8 +20,14 @@ export default function ironmark(options) {
           // The JSX pragmas in the output select the automatic runtime and import source.
           return { contents: mdx.compile(source, path), loader: "jsx", resolveDir: dirname(path) };
         } catch (error) {
+          const { line, column } = error.loc ?? {};
           return {
-            errors: [{ text: error.cause?.message ?? error.message, location: { file: path } }],
+            errors: [
+              {
+                text: error.reason ?? error.message,
+                location: { file: path, line, column },
+              },
+            ],
           };
         }
       });

@@ -235,7 +235,8 @@ impl JsxOutput {
 /// `components` / `provider_import_source` select `@mdx-js/mdx`-style
 /// component mapping (see `ironmark::JsxOptions`).
 ///
-/// Throws an `Error` for unbalanced or unterminated JSX.
+/// Throws an `Error` for unbalanced or unterminated JSX, with 1-based `line`
+/// and `column` properties when the position is known.
 #[cfg(feature = "mdx")]
 #[wasm_bindgen(js_name = "renderJsx")]
 pub fn render_jsx(
@@ -244,7 +245,7 @@ pub fn render_jsx(
     components: Option<bool>,
     provider_import_source: Option<String>,
     markdown_only: Option<bool>,
-) -> Result<JsxOutput, JsError> {
+) -> Result<JsxOutput, JsValue> {
     let options = build_options(flags);
     let jsx = ironmark::JsxOptions {
         components: components.unwrap_or(false),
@@ -257,7 +258,22 @@ pub fn render_jsx(
     };
     compile(&utf8(markdown), &options, &jsx)
         .map(|inner| JsxOutput { inner })
-        .map_err(|err| JsError::new(err.message()))
+        .map_err(|err| {
+            let error = JsValue::from(JsError::new(err.message()));
+            if let (Some(line), Some(column)) = (err.line(), err.column()) {
+                // The bundler plugins turn these into a file location.
+                reflect_set(&error, &"line".into(), &(line as u32).into());
+                reflect_set(&error, &"column".into(), &(column as u32).into());
+            }
+            error
+        })
+}
+
+#[cfg(feature = "mdx")]
+#[wasm_bindgen]
+extern "C" {
+    #[wasm_bindgen(js_namespace = Reflect, js_name = set)]
+    fn reflect_set(target: &JsValue, key: &JsValue, value: &JsValue) -> bool;
 }
 
 #[cfg(feature = "html-parser")]

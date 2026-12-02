@@ -27,7 +27,7 @@ export default function ironmark(options) {
       try {
         code = mdx.compile(source, file);
       } catch (error) {
-        this.error(error.message);
+        this.error(error);
       }
       transformJsx ??= await loadJsxTransform(root, mdx.jsxImportSource);
       return transformJsx(code, `${file}.jsx`);

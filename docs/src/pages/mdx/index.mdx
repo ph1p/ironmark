@@ -58,7 +58,7 @@ let out = render_markdown_jsx("# Price {per month}", &ParseOptions::default(), &
 
 :::
 
-Raw HTML must still nest: an unclosed `<div>` is a compile error, as in MDX.
+Raw HTML is rewritten as JSX: attributes get their React names (`class` → `className`, `tabindex` → `tabIndex`, `stroke-width` → `strokeWidth`), `style` becomes an object, void elements self-close, and inline `on…` handlers are dropped. It must still nest: an unclosed `<div>` is a compile error, as in MDX.
 
 ## Output
 
