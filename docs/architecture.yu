@@ -1,0 +1,86 @@
+title: ironmark
+subtitle: Markdown → HTML · ANSI · JSX · Markdown · text — CommonMark 0.31.2, *652/652 spec tests*
+theme: midnight
+direction: down
+curve: smooth
+gap: 24
+rank-gap: 64
+
+.input [color: slate, shape: document]
+.phase [color: blue]
+.ast [color: purple, shape: hexagon]
+.out [color: teal]
+.bind [color: amber, shape: pill]
+.util [color: gray, shape: box]
+.sideline [style: dashed, constraint: false]
+
+group sources "Input" {
+  md "Markdown / MDX" .input
+    sub: "+ front matter"
+  html "HTML" .input
+}
+
+group core "Parse · src/" [blue] {
+  front "front matter" .util
+    sub: frontmatter.rs
+  block "Block parser" .phase
+    sub: "block/ · containers, leaf blocks, link refs"
+  inline "Inline parser" .phase
+    sub: "inline/ · delimiter runs, links, entities"
+  htmlp "HTML parser" .phase
+    sub: "html_parser/ · tokenizer, tree builder"
+  ast "AST" .ast
+    sub: "ParsedDocument · Vec<Block>"
+}
+
+group renderers "Render" [teal] {
+  rhtml "HTML" .out
+    sub: "render/ · streams from source ranges"
+  rjsx "JSX / MDX" .out
+    sub: "mdx/ · sentinels → JSX module"
+    rank: rhtml
+  ransi "ANSI terminal" .out
+    sub: "ansi/ · width, colour, line numbers"
+  rmd "Markdown" .out
+    sub: "renderers/markdown.rs"
+  rtext "Text + analysis" .out
+    sub: "renderers/text.rs · headings, links"
+}
+
+safety "html.rs · entities/" .util [shape: note]
+  sub: "escaping, URL sanitizing (javascript: / vbscript: / data:)"
+
+group bindings "Ships as" [amber] {
+  crate "Rust crate" .bind
+    sub: "lib.rs · features html, ansi, html-parser, serde"
+  cli "ironmark CLI" .bind
+    sub: "feature cli"
+  ffi "C API" .bind
+    sub: "ffi.rs · include/ironmark.h"
+  wasm "npm · WASM" .bind
+    sub: "node · web · ast · html · mdx entries"
+  plugins "Bundler plugins" .bind
+    sub: "vite · rollup · webpack · esbuild · astro"
+}
+
+md -> front
+front -> block: body
+block -> inline: leaf text
+inline -> rhtml: render mode
+  flow: true
+inline -> ast: AST mode
+html -> htmlp: tokens
+htmlp -> ast: parse_html_to_ast
+rhtml -> rjsx: sentinels
+  constraint: false
+  exit: right
+  enter: left
+ast -> ransi, rmd, rtext
+rhtml ..> safety .sideline
+rhtml, rjsx, ransi, rmd, rtext -> crate
+  exit: bottom
+crate -> cli, ffi, wasm
+wasm -> plugins
+
+legend: .phase Parse phase | .ast AST | .out Renderer | .bind Distribution | --> animated: HTML fast path
+footer: Runtime deps: memchr · rustc-hash · compact_str · smallvec — no parsing dependencies
