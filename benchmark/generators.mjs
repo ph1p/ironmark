@@ -363,7 +363,7 @@ export function writeHistoryJson(historyDir, data) {
   const ts = nowTimestamp();
   const path = join(historyDir, `${ts}.json`);
   const record = { timestamp: ts, date: todayDate(), ...data };
-  writeFileSync(path, JSON.stringify(record, null, 2));
+  writeFileSync(path, JSON.stringify(record, null, 2) + "\n");
   return { record, filename: `${ts}.json` };
 }
 
