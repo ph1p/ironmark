@@ -16,28 +16,43 @@ render_html(input, &ParseOptions { hard_breaks: false, enable_tables: false, ..D
 
 ## Extensions
 
-All extensions default to `true`, except front matter.
+Extensions are enabled by default unless marked as opt-in.
 
-| Option              | JS (`camelCase`)           | Rust (`snake_case`)           | Description                                                 |
-| ------------------- | -------------------------- | ----------------------------- | ----------------------------------------------------------- |
-| Hard breaks         | `hardBreaks`               | `hard_breaks`                 | Every newline becomes `<br />`                              |
-| Highlight           | `enableHighlight`          | `enable_highlight`            | `==text==` becomes `<mark>`                                 |
-| Strikethrough       | `enableStrikethrough`      | `enable_strikethrough`        | `~~text~~` becomes `<del>`                                  |
-| Underline           | `enableUnderline`          | `enable_underline`            | `++text++` becomes `<u>`                                    |
-| Tables              | `enableTables`             | `enable_tables`               | Pipe table syntax                                           |
-| Autolink            | `enableAutolink`           | `enable_autolink`             | Bare URLs and emails become `<a>`                           |
-| Task lists          | `enableTaskLists`          | `enable_task_lists`           | `- [ ]` / `- [x]` checkboxes                                |
-| Indented code       | `enableIndentedCodeBlocks` | `enable_indented_code_blocks` | 4-space indent becomes `<pre><code>`                        |
-| Wiki links          | `enableWikiLinks`          | `enable_wiki_links`           | `[[page]]` becomes `<a href="page">`                        |
-| LaTeX math          | `enableLatexMath`          | `enable_latex_math`           | `$inline$` and `$$display$$` become `<span class="math-…">` |
-| Front matter        | `enableFrontmatter`        | `enable_frontmatter`          | Skip a leading `---`/`+++` block (off by default)           |
-| Heading IDs         | `enableHeadingIds`         | `enable_heading_ids`          | Auto `id=` on headings from slugified text                  |
-| Heading anchors     | `enableHeadingAnchors`     | `enable_heading_anchors`      | `<a class="anchor">` inside each heading (implies IDs)      |
-| Permissive headings | `permissiveAtxHeaders`     | `permissive_atx_headers`      | Allow `#Heading` without a space after `#`                  |
+| Option              | JS (`camelCase`)           | Rust (`snake_case`)           | Description                                                    |
+| ------------------- | -------------------------- | ----------------------------- | -------------------------------------------------------------- |
+| Hard breaks         | `hardBreaks`               | `hard_breaks`                 | Every newline becomes `<br />`                                 |
+| Highlight           | `enableHighlight`          | `enable_highlight`            | `==text==` becomes `<mark>`                                    |
+| Strikethrough       | `enableStrikethrough`      | `enable_strikethrough`        | `~~text~~` becomes `<del>`                                     |
+| Underline           | `enableUnderline`          | `enable_underline`            | `++text++` becomes `<u>`                                       |
+| Tables              | `enableTables`             | `enable_tables`               | Pipe table syntax                                              |
+| Autolink            | `enableAutolink`           | `enable_autolink`             | Bare URLs and emails become `<a>`                              |
+| Task lists          | `enableTaskLists`          | `enable_task_lists`           | `- [ ]` / `- [x]` checkboxes                                   |
+| Indented code       | `enableIndentedCodeBlocks` | `enable_indented_code_blocks` | 4-space indent becomes `<pre><code>`                           |
+| Wiki links          | `enableWikiLinks`          | `enable_wiki_links`           | `[[page]]` becomes `<a href="page">` (opt-in)                  |
+| LaTeX math          | `enableLatexMath`          | `enable_latex_math`           | `$inline$` and `$$display$$` become math spans (opt-in)        |
+| Footnotes           | `enableFootnotes`          | `enable_footnotes`            | Number and link `[^label]` references (opt-in)                 |
+| Front matter        | `enableFrontmatter`        | `enable_frontmatter`          | Skip a leading `---`/`+++` block (off by default)              |
+| Heading IDs         | `enableHeadingIds`         | `enable_heading_ids`          | Auto `id=` on headings from slugified text (opt-in)            |
+| Heading anchors     | `enableHeadingAnchors`     | `enable_heading_anchors`      | `<a class="anchor">` inside each heading (opt-in, implies IDs) |
+| Permissive headings | `permissiveAtxHeaders`     | `permissive_atx_headers`      | Allow `#Heading` without a space after `#` (opt-in)            |
 
 :::note
 Bare-URL autolinks follow the GFM trailing-punctuation rules, with one deliberate difference: a trailing `>` is not part of the link (`https://x.com>` links `https://x.com`), so URLs written inside `>`-terminated text do not swallow the bracket.
 :::
+
+## Footnotes
+
+Enable footnotes with `enableFootnotes: true` in JavaScript, `enable_footnotes: true` in Rust, or `--footnotes` on the command line.
+
+```md
+See the release notes.[^release]
+
+[^release]: The first paragraph can contain **Markdown**.
+
+    Indent continuation lines by four spaces.
+```
+
+Labels contain no whitespace and are case-insensitive. Notes are numbered in order of first reference. Repeated references share one note and each gets its own backlink in HTML. Undefined references remain as Markdown text, and unreferenced definitions are omitted from rendered output. The AST preserves definitions as `FootnoteDefinition` blocks.
 
 ## MDX
 

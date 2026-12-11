@@ -6,10 +6,11 @@ static EM_CLOSE: [&str; 6] = ["</em>", "</em>", "</strong>", "</del>", "</mark>"
 static EM_OPEN: [&str; 6] = ["<em>", "<em>", "<strong>", "<del>", "<mark>", "<u>"];
 
 impl<'a> InlineScanner<'a> {
-    pub(super) fn render_to_html(&self, out: &mut String, opts: &ParseOptions) {
+    pub(super) fn render_to_html(&mut self, out: &mut String, opts: &ParseOptions) {
         let mut tag_buf: [u8; 16] = [0; 16];
         let mut tag_len: usize = 0;
         let mut i = 0;
+        let mut in_link = false;
 
         while i < self.items.len() {
             match &self.items[i] {
@@ -157,6 +158,7 @@ impl<'a> InlineScanner<'a> {
                         out.push_str(" />");
                         i = alt_end;
                     } else {
+                        in_link = true;
                         out.push_str("<a href=\"");
                         if safe {
                             write_link_dest(out, dest, self.input);
@@ -175,9 +177,17 @@ impl<'a> InlineScanner<'a> {
                     }
                 }
                 InlineItem::LinkEnd => {
+                    in_link = false;
                     if tag_len > 0 && tag_buf[tag_len - 1] == 0 {
                         tag_len -= 1;
                         out.push_str("</a>");
+                    }
+                }
+                InlineItem::Footnote { index, start, end } => {
+                    if in_link {
+                        escape_html_into(out, &self.input[*start..*end]);
+                    } else if let Some(footnotes) = &mut self.footnotes {
+                        footnotes.write_reference(*index, out);
                     }
                 }
                 InlineItem::WikiLink(start, end) => {
@@ -237,6 +247,9 @@ impl<'a> InlineScanner<'a> {
                 }
                 InlineItem::BracketOpen { is_image: true, .. } => s.push_str("!["),
                 InlineItem::BracketOpen { .. } => s.push('['),
+                InlineItem::Footnote { start, end, .. } => {
+                    escape_html_into(&mut s, &self.input[*start..*end]);
+                }
                 _ => {}
             }
         }

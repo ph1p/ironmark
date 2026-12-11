@@ -1,0 +1,1668 @@
+{
+  "timestamp": "2026-12-11_11-00-13",
+  "date": "2026-12-11",
+  "env": {
+    "cpu": "Apple M1 Max",
+    "cores": 10,
+    "memory_gb": 64,
+    "os": "darwin 27.2.0",
+    "node": "26.13.0",
+    "bun": "1.4.3",
+    "rustc": "1.100.1 (20ddd0171 2026-11-25)"
+  },
+  "profile": "gfm",
+  "rust": [
+    {
+      "title": "CommonMark Spec",
+      "benches": [
+        {
+          "name": "commonmark_spec",
+          "bytes": 15570,
+          "results": {
+            "pulldown_cmark": {
+              "median_ns": 194882,
+              "p25_ns": 192529,
+              "p75_ns": 197416
+            },
+            "comrak": {
+              "median_ns": 470799,
+              "p25_ns": 469218,
+              "p75_ns": 473649
+            },
+            "md4c": {
+              "median_ns": 280141,
+              "p25_ns": 278572,
+              "p75_ns": 281005
+            },
+            "markdown_it": {
+              "median_ns": 929764,
+              "p25_ns": 929113,
+              "p75_ns": 932050
+            },
+            "markdown_rs": {
+              "median_ns": 4838559,
+              "p25_ns": 4811998,
+              "p75_ns": 4971845
+            },
+            "ironmark": {
+              "median_ns": 142600,
+              "p25_ns": 140284,
+              "p75_ns": 145821
+            }
+          }
+        }
+      ]
+    },
+    {
+      "title": "All Features",
+      "benches": [
+        {
+          "name": "all_features",
+          "bytes": 1672,
+          "results": {
+            "pulldown_cmark": {
+              "median_ns": 11420,
+              "p25_ns": 11304,
+              "p75_ns": 11549
+            },
+            "comrak": {
+              "median_ns": 34299,
+              "p25_ns": 33961,
+              "p75_ns": 34699
+            },
+            "md4c": {
+              "median_ns": 16906,
+              "p25_ns": 16641,
+              "p75_ns": 17111
+            },
+            "markdown_it": {
+              "median_ns": 71862,
+              "p25_ns": 71307,
+              "p75_ns": 72565
+            },
+            "markdown_rs": {
+              "median_ns": 291079,
+              "p25_ns": 283479,
+              "p75_ns": 296305
+            },
+            "ironmark": {
+              "median_ns": 8020,
+              "p25_ns": 7996,
+              "p75_ns": 8080
+            }
+          }
+        }
+      ]
+    },
+    {
+      "title": "Document Sizes",
+      "benches": [
+        {
+          "name": "1000000 bytes",
+          "bytes": 1000000,
+          "results": {
+            "pulldown_cmark": {
+              "median_ns": 9472574,
+              "p25_ns": 9389781,
+              "p75_ns": 9566463
+            },
+            "comrak": {
+              "median_ns": 21058347,
+              "p25_ns": 20942111,
+              "p75_ns": 21216292
+            },
+            "md4c": {
+              "median_ns": 10457286,
+              "p25_ns": 10364497,
+              "p75_ns": 10568031
+            },
+            "markdown_it": {
+              "median_ns": 73406604,
+              "p25_ns": 58510386,
+              "p75_ns": 110625770
+            },
+            "markdown_rs": {
+              "median_ns": 388656480,
+              "p25_ns": 386694104,
+              "p75_ns": 394147718
+            },
+            "ironmark": {
+              "median_ns": 3243504,
+              "p25_ns": 3231768,
+              "p75_ns": 3254179
+            }
+          }
+        },
+        {
+          "name": "10000 bytes",
+          "bytes": 10000,
+          "results": {
+            "pulldown_cmark": {
+              "median_ns": 83774,
+              "p25_ns": 82556,
+              "p75_ns": 84630
+            },
+            "comrak": {
+              "median_ns": 205110,
+              "p25_ns": 204295,
+              "p75_ns": 207304
+            },
+            "md4c": {
+              "median_ns": 102247,
+              "p25_ns": 101665,
+              "p75_ns": 102842
+            },
+            "markdown_it": {
+              "median_ns": 394663,
+              "p25_ns": 393718,
+              "p75_ns": 397790
+            },
+            "markdown_rs": {
+              "median_ns": 1693186,
+              "p25_ns": 1686221,
+              "p75_ns": 1704530
+            },
+            "ironmark": {
+              "median_ns": 31932,
+              "p25_ns": 31869,
+              "p75_ns": 32025
+            }
+          }
+        },
+        {
+          "name": "100000 bytes",
+          "bytes": 100000,
+          "results": {
+            "pulldown_cmark": {
+              "median_ns": 808461,
+              "p25_ns": 805043,
+              "p75_ns": 812045
+            },
+            "comrak": {
+              "median_ns": 2035560,
+              "p25_ns": 2029778,
+              "p75_ns": 2043382
+            },
+            "md4c": {
+              "median_ns": 1009363,
+              "p25_ns": 1003853,
+              "p75_ns": 1017673
+            },
+            "markdown_it": {
+              "median_ns": 3893260,
+              "p25_ns": 3882089,
+              "p75_ns": 3917750
+            },
+            "markdown_rs": {
+              "median_ns": 18993208,
+              "p25_ns": 18867849,
+              "p75_ns": 19228667
+            },
+            "ironmark": {
+              "median_ns": 321930,
+              "p25_ns": 320373,
+              "p75_ns": 323592
+            }
+          }
+        },
+        {
+          "name": "1000 bytes",
+          "bytes": 1000,
+          "results": {
+            "pulldown_cmark": {
+              "median_ns": 8731,
+              "p25_ns": 8718,
+              "p75_ns": 8747
+            },
+            "comrak": {
+              "median_ns": 21034,
+              "p25_ns": 20981,
+              "p75_ns": 21210
+            },
+            "md4c": {
+              "median_ns": 11481,
+              "p25_ns": 11458,
+              "p75_ns": 11511
+            },
+            "markdown_it": {
+              "median_ns": 39410,
+              "p25_ns": 39334,
+              "p75_ns": 39525
+            },
+            "markdown_rs": {
+              "median_ns": 170769,
+              "p25_ns": 170315,
+              "p75_ns": 172688
+            },
+            "ironmark": {
+              "median_ns": 3317,
+              "p25_ns": 3282,
+              "p75_ns": 3412
+            }
+          }
+        }
+      ]
+    },
+    {
+      "title": "Block Types",
+      "benches": [
+        {
+          "name": "headings",
+          "bytes": 10584,
+          "results": {
+            "pulldown_cmark": {
+              "median_ns": 39476,
+              "p25_ns": 39219,
+              "p75_ns": 39745
+            },
+            "comrak": {
+              "median_ns": 100632,
+              "p25_ns": 100287,
+              "p75_ns": 101440
+            },
+            "md4c": {
+              "median_ns": 49837,
+              "p25_ns": 49479,
+              "p75_ns": 50116
+            },
+            "markdown_it": {
+              "median_ns": 235386,
+              "p25_ns": 234453,
+              "p75_ns": 237165
+            },
+            "markdown_rs": {
+              "median_ns": 1236869,
+              "p25_ns": 1227707,
+              "p75_ns": 1244054
+            },
+            "ironmark": {
+              "median_ns": 23264,
+              "p25_ns": 23063,
+              "p75_ns": 23520
+            }
+          }
+        },
+        {
+          "name": "nested_lists",
+          "bytes": 2940,
+          "results": {
+            "pulldown_cmark": {
+              "median_ns": 17398,
+              "p25_ns": 17349,
+              "p75_ns": 17495
+            },
+            "comrak": {
+              "median_ns": 33807,
+              "p25_ns": 33723,
+              "p75_ns": 33957
+            },
+            "md4c": {
+              "median_ns": 13204,
+              "p25_ns": 13167,
+              "p75_ns": 13236
+            },
+            "markdown_it": {
+              "median_ns": 42968,
+              "p25_ns": 42905,
+              "p75_ns": 43126
+            },
+            "markdown_rs": {
+              "median_ns": 791018,
+              "p25_ns": 789343,
+              "p75_ns": 794782
+            },
+            "ironmark": {
+              "median_ns": 9291,
+              "p25_ns": 9231,
+              "p75_ns": 9503
+            }
+          }
+        },
+        {
+          "name": "code_blocks",
+          "bytes": 5290,
+          "results": {
+            "pulldown_cmark": {
+              "median_ns": 15324,
+              "p25_ns": 15251,
+              "p75_ns": 15412
+            },
+            "comrak": {
+              "median_ns": 50119,
+              "p25_ns": 49698,
+              "p75_ns": 50413
+            },
+            "md4c": {
+              "median_ns": 38152,
+              "p25_ns": 37963,
+              "p75_ns": 38346
+            },
+            "markdown_it": {
+              "median_ns": 67212,
+              "p25_ns": 66899,
+              "p75_ns": 68194
+            },
+            "markdown_rs": {
+              "median_ns": 416006,
+              "p25_ns": 414768,
+              "p75_ns": 418417
+            },
+            "ironmark": {
+              "median_ns": 12793,
+              "p25_ns": 12768,
+              "p75_ns": 12882
+            }
+          }
+        },
+        {
+          "name": "table",
+          "bytes": 8234,
+          "results": {
+            "pulldown_cmark": {
+              "median_ns": 48080,
+              "p25_ns": 47906,
+              "p75_ns": 48509
+            },
+            "comrak": {
+              "median_ns": 262342,
+              "p25_ns": 259930,
+              "p75_ns": 264023
+            },
+            "md4c": {
+              "median_ns": 101704,
+              "p25_ns": 101233,
+              "p75_ns": 102271
+            },
+            "markdown_it": {
+              "median_ns": 428516,
+              "p25_ns": 427197,
+              "p75_ns": 431435
+            },
+            "markdown_rs": {
+              "median_ns": 3547417,
+              "p25_ns": 3510668,
+              "p75_ns": 3583981
+            },
+            "ironmark": {
+              "median_ns": 19407,
+              "p25_ns": 19377,
+              "p75_ns": 19489
+            }
+          }
+        }
+      ]
+    },
+    {
+      "title": "Inline-heavy",
+      "benches": [
+        {
+          "name": "inline_heavy",
+          "bytes": 17090,
+          "results": {
+            "pulldown_cmark": {
+              "median_ns": 139960,
+              "p25_ns": 139652,
+              "p75_ns": 140251
+            },
+            "comrak": {
+              "median_ns": 348136,
+              "p25_ns": 346395,
+              "p75_ns": 349999
+            },
+            "md4c": {
+              "median_ns": 175985,
+              "p25_ns": 174715,
+              "p75_ns": 177573
+            },
+            "markdown_it": {
+              "median_ns": 683132,
+              "p25_ns": 678150,
+              "p75_ns": 688918
+            },
+            "markdown_rs": {
+              "median_ns": 2948872,
+              "p25_ns": 2923238,
+              "p75_ns": 2996180
+            },
+            "ironmark": {
+              "median_ns": 54566,
+              "p25_ns": 54457,
+              "p75_ns": 54875
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "wasm": [
+    {
+      "title": "CommonMark Spec",
+      "benches": [
+        {
+          "name": "spec (all examples)",
+          "bytes": 15570,
+          "results": {
+            "ironmark": {
+              "median_ns": 228718.62499999197,
+              "p25_ns": 224567.87499999464,
+              "p75_ns": 236164.06250000565,
+              "p95_ns": 264530.04999999475,
+              "samples": 500
+            },
+            "markdown-wasm": {
+              "median_ns": 320135.49999999214,
+              "p25_ns": 316911.5000000033,
+              "p75_ns": 326474.0000000046,
+              "p95_ns": 344191.7250000102,
+              "samples": 387
+            },
+            "md4w": {
+              "median_ns": 301453.12499999476,
+              "p25_ns": 297565.12500001973,
+              "p75_ns": 307346.37500000873,
+              "p95_ns": 326079.11249998835,
+              "samples": 410
+            },
+            "marked": {
+              "median_ns": 1644020.9999998386,
+              "p25_ns": 1608551.9999998042,
+              "p75_ns": 1739031.4999999532,
+              "p95_ns": 1914156.2499999623,
+              "samples": 296
+            }
+          }
+        }
+      ]
+    },
+    {
+      "title": "All Features",
+      "benches": [
+        {
+          "name": "all features",
+          "bytes": 1672,
+          "results": {
+            "ironmark": {
+              "median_ns": 13791.700000001583,
+              "p25_ns": 13544.775000013942,
+              "p75_ns": 14326.050000011037,
+              "p95_ns": 16013.094999977964,
+              "samples": 500,
+              "matches_majority": true
+            },
+            "markdown-wasm": {
+              "median_ns": 21341.700000016317,
+              "p25_ns": 21179.20000000595,
+              "p75_ns": 21707.300000025494,
+              "p95_ns": 23258.154999973605,
+              "samples": 500,
+              "matches_majority": true
+            },
+            "md4w": {
+              "median_ns": 21460.400000000845,
+              "p25_ns": 21083.375000000615,
+              "p75_ns": 22202.07500001834,
+              "p95_ns": 24144.19499997393,
+              "samples": 500,
+              "matches_majority": true
+            },
+            "marked": {
+              "median_ns": 123690.06250000325,
+              "p25_ns": 122100.18750000984,
+              "p75_ns": 127614.5937500246,
+              "p95_ns": 141639.049999975,
+              "samples": 494,
+              "matches_majority": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "title": "Document Sizes",
+      "benches": [
+        {
+          "name": "mixed 1000 B",
+          "bytes": 1000,
+          "results": {
+            "ironmark": {
+              "median_ns": 7193.750000010368,
+              "p25_ns": 7062.500000029104,
+              "p75_ns": 7287.499999995361,
+              "p95_ns": 7859.134999996511,
+              "samples": 500,
+              "matches_majority": true
+            },
+            "markdown-wasm": {
+              "median_ns": 10287.500000004002,
+              "p25_ns": 10166.69999999067,
+              "p75_ns": 10488.52500000521,
+              "p95_ns": 11142.740000007052,
+              "samples": 500,
+              "matches_majority": true
+            },
+            "md4w": {
+              "median_ns": 11839.549999990595,
+              "p25_ns": 11479.174999999486,
+              "p75_ns": 12196.85000002073,
+              "p95_ns": 13401.249999999423,
+              "samples": 500,
+              "matches_majority": true
+            },
+            "marked": {
+              "median_ns": 73489.59999999352,
+              "p25_ns": 73091.70000002041,
+              "p75_ns": 74838.5250000183,
+              "p95_ns": 83093.05999998968,
+              "samples": 500,
+              "matches_majority": true
+            }
+          }
+        },
+        {
+          "name": "mixed 9.8 KB",
+          "bytes": 10000,
+          "results": {
+            "ironmark": {
+              "median_ns": 57245.850000003884,
+              "p25_ns": 56083.300000000236,
+              "p75_ns": 58181.27499999264,
+              "p95_ns": 61081.699999992896,
+              "samples": 500,
+              "matches_majority": true
+            },
+            "markdown-wasm": {
+              "median_ns": 78137.49999995707,
+              "p25_ns": 77321.87500000691,
+              "p75_ns": 79440.62500002928,
+              "p95_ns": 83419.40500003827,
+              "samples": 500,
+              "matches_majority": true
+            },
+            "md4w": {
+              "median_ns": 74160.40000002795,
+              "p25_ns": 73307.34999995913,
+              "p75_ns": 76766.69999998467,
+              "p95_ns": 80559.13499994403,
+              "samples": 500,
+              "matches_majority": true
+            },
+            "marked": {
+              "median_ns": 651020.7500002707,
+              "p25_ns": 644338.7499999744,
+              "p75_ns": 666005.0000001547,
+              "p95_ns": 731804.024999883,
+              "samples": 378,
+              "matches_majority": true
+            }
+          }
+        },
+        {
+          "name": "mixed 97.7 KB",
+          "bytes": 100000,
+          "results": {
+            "ironmark": {
+              "median_ns": 537146.0000001207,
+              "p25_ns": 533489.500000087,
+              "p75_ns": 544937.4999998326,
+              "p95_ns": 571852.1000000691,
+              "samples": 459,
+              "matches_majority": true
+            },
+            "markdown-wasm": {
+              "median_ns": 723291.5000004141,
+              "p25_ns": 719864.5000000852,
+              "p75_ns": 731510.7499998703,
+              "p95_ns": 761277.100000052,
+              "samples": 343,
+              "matches_majority": true
+            },
+            "md4w": {
+              "median_ns": 682135.4999999584,
+              "p25_ns": 673619.7499999434,
+              "p75_ns": 698208.3749996945,
+              "p95_ns": 731682.3000000796,
+              "samples": 360,
+              "matches_majority": true
+            },
+            "marked": {
+              "median_ns": 6418375.0000001965,
+              "p25_ns": 6333083.000000442,
+              "p75_ns": 6656250,
+              "p95_ns": 6935866.800000076,
+              "samples": 77,
+              "matches_majority": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "title": "Block Types",
+      "benches": [
+        {
+          "name": "headings",
+          "bytes": 10580,
+          "results": {
+            "ironmark": {
+              "median_ns": 36187.49999995998,
+              "p25_ns": 35600.00000004493,
+              "p75_ns": 36915.600000043014,
+              "p95_ns": 39046.0099999882,
+              "samples": 500,
+              "matches_majority": true
+            },
+            "markdown-wasm": {
+              "median_ns": 77804.15000001994,
+              "p25_ns": 77378.1500000041,
+              "p75_ns": 79001.0499999653,
+              "p95_ns": 81753.3350001031,
+              "samples": 500,
+              "matches_majority": true
+            },
+            "md4w": {
+              "median_ns": 83956.25000002838,
+              "p25_ns": 82937.50000011642,
+              "p75_ns": 85060.39999992936,
+              "p95_ns": 89076.45499986756,
+              "samples": 500,
+              "matches_majority": true
+            },
+            "marked": {
+              "median_ns": 499471.9999998173,
+              "p25_ns": 496361.33333357674,
+              "p75_ns": 506673.6666667566,
+              "p95_ns": 553316.033333067,
+              "samples": 330,
+              "matches_majority": true
+            }
+          }
+        },
+        {
+          "name": "nested lists",
+          "bytes": 2940,
+          "results": {
+            "ironmark": {
+              "median_ns": 12616.700000035053,
+              "p25_ns": 12516.70000001468,
+              "p75_ns": 12751.050000042598,
+              "p95_ns": 13348.685000055406,
+              "samples": 500,
+              "matches_majority": true
+            },
+            "markdown-wasm": {
+              "median_ns": 14958.40000006865,
+              "p25_ns": 14911.47500000807,
+              "p75_ns": 15246.924999928524,
+              "p95_ns": 16422.885000010865,
+              "samples": 500,
+              "matches_majority": true
+            },
+            "md4w": {
+              "median_ns": 14091.649999954825,
+              "p25_ns": 13753.149999865855,
+              "p75_ns": 14566.624999997657,
+              "p95_ns": 15718.36499994788,
+              "samples": 500,
+              "matches_majority": true
+            },
+            "marked": {
+              "median_ns": 1326084.0000002645,
+              "p25_ns": 1317750.0000001602,
+              "p75_ns": 1344750.0000002037,
+              "p95_ns": 1458183.3999996888,
+              "samples": 373,
+              "matches_majority": true
+            }
+          }
+        },
+        {
+          "name": "table (100×10)",
+          "bytes": 8234,
+          "results": {
+            "ironmark": {
+              "median_ns": 32839.59999998842,
+              "p25_ns": 32595.90000011485,
+              "p75_ns": 33658.400000058464,
+              "p95_ns": 35452.91999995243,
+              "samples": 500,
+              "matches_majority": true
+            },
+            "markdown-wasm": {
+              "median_ns": 128427.06250000902,
+              "p25_ns": 127371.0937500141,
+              "p75_ns": 130096.34375003997,
+              "p95_ns": 135905.48125004035,
+              "samples": 484,
+              "matches_majority": true
+            },
+            "md4w": {
+              "median_ns": 102193.74999996944,
+              "p25_ns": 100546.84999995516,
+              "p75_ns": 105218.72500007703,
+              "p95_ns": 108737.05000011796,
+              "samples": 478,
+              "matches_majority": true
+            },
+            "marked": {
+              "median_ns": 650916.4999997665,
+              "p25_ns": 644312.4999996144,
+              "p75_ns": 661510.2499999921,
+              "p95_ns": 749206.4000000936,
+              "samples": 379,
+              "matches_majority": true
+            }
+          }
+        },
+        {
+          "name": "code blocks",
+          "bytes": 5290,
+          "results": {
+            "ironmark": {
+              "median_ns": 23847.94999998121,
+              "p25_ns": 23404.124999933632,
+              "p75_ns": 24229.20000008162,
+              "p95_ns": 25597.320000042593,
+              "samples": 500,
+              "matches_majority": true
+            },
+            "markdown-wasm": {
+              "median_ns": 32770.849999906204,
+              "p25_ns": 32553.07500003255,
+              "p75_ns": 33290.625000017826,
+              "p95_ns": 35134.43999990158,
+              "samples": 500,
+              "matches_majority": true
+            },
+            "md4w": {
+              "median_ns": 34683.34999997751,
+              "p25_ns": 33868.72499991114,
+              "p75_ns": 35813.55000005715,
+              "p95_ns": 38709.200000021156,
+              "samples": 500,
+              "matches_majority": true
+            },
+            "marked": {
+              "median_ns": 71525.00000001965,
+              "p25_ns": 70866.70000007871,
+              "p75_ns": 72752.10000007064,
+              "p95_ns": 79082.04999995175,
+              "samples": 500,
+              "matches_majority": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "title": "Inline-heavy",
+      "benches": [
+        {
+          "name": "inline heavy",
+          "bytes": 17090,
+          "results": {
+            "ironmark": {
+              "median_ns": 108924.99999990832,
+              "p25_ns": 107725.00000002765,
+              "p75_ns": 110408.30000001733,
+              "p95_ns": 114044.17999994621,
+              "samples": 457,
+              "matches_majority": true
+            },
+            "markdown-wasm": {
+              "median_ns": 197229.16666675397,
+              "p25_ns": 196298.6666667348,
+              "p75_ns": 199388.83333331128,
+              "p95_ns": 203625.00000010186,
+              "samples": 421,
+              "matches_majority": true
+            },
+            "md4w": {
+              "median_ns": 198658.40000020398,
+              "p25_ns": 196674.99999995925,
+              "p75_ns": 201708.39999991586,
+              "p95_ns": 209294.92000002938,
+              "samples": 497,
+              "matches_majority": true
+            },
+            "marked": {
+              "median_ns": 1705500.000000029,
+              "p25_ns": 1690333.999998984,
+              "p75_ns": 1740915.9999988333,
+              "p95_ns": 1921083.5999994737,
+              "samples": 289,
+              "matches_majority": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "title": "Pathological",
+      "benches": [
+        {
+          "name": "backticks ×500",
+          "bytes": 125750,
+          "results": {
+            "ironmark": {
+              "median_ns": 119666.66666659068,
+              "p25_ns": 118629.66666659406,
+              "p75_ns": 121809.0277776456,
+              "p95_ns": 129208.79444444733,
+              "samples": 460,
+              "matches_majority": true
+            },
+            "markdown-wasm": {
+              "median_ns": 229008.29999998678,
+              "p25_ns": 227408.39999978562,
+              "p75_ns": 231514.54999997444,
+              "p95_ns": 242397.02000009856,
+              "samples": 434,
+              "matches_majority": true
+            },
+            "md4w": {
+              "median_ns": 259817.62499941397,
+              "p25_ns": 255979.25000022314,
+              "p75_ns": 267208.5000002653,
+              "p95_ns": 292218.7499998472,
+              "samples": 466,
+              "matches_majority": true
+            },
+            "marked": {
+              "median_ns": 40184645.49999953,
+              "p25_ns": 38255781.74999919,
+              "p75_ns": 43551989.25000059,
+              "p95_ns": 47820533.000000246,
+              "samples": 30,
+              "matches_majority": true
+            }
+          }
+        },
+        {
+          "name": "emphasis ×10k",
+          "bytes": 30000,
+          "results": {
+            "ironmark": {
+              "median_ns": 218391.69999948354,
+              "p25_ns": 216729.199999827,
+              "p75_ns": 220537.54999978992,
+              "p95_ns": 230349.8999996009,
+              "samples": 456,
+              "matches_majority": true
+            },
+            "markdown-wasm": {
+              "median_ns": 342756.9999997407,
+              "p25_ns": 340871.583332652,
+              "p75_ns": 345281.41666699713,
+              "p95_ns": 357338.06666709523,
+              "samples": 484,
+              "matches_majority": true
+            },
+            "md4w": {
+              "median_ns": 299156.2499992142,
+              "p25_ns": 297463.62500009127,
+              "p75_ns": 302046.8750000873,
+              "p95_ns": 309356.22499964666,
+              "samples": 415,
+              "matches_majority": true
+            },
+            "marked": {
+              "median_ns": 3981395.5000008717,
+              "p25_ns": 3956021.5000001336,
+              "p75_ns": 4014312.0000002454,
+              "p95_ns": 4485062.549999384,
+              "samples": 124,
+              "matches_majority": true
+            }
+          }
+        },
+        {
+          "name": "table 1k rows",
+          "bytes": 91034,
+          "results": {
+            "ironmark": {
+              "median_ns": 321583.3333330617,
+              "p25_ns": 319149.2499994032,
+              "p75_ns": 331031.2499997963,
+              "p95_ns": 348434.81666630396,
+              "samples": 500,
+              "matches_majority": true
+            },
+            "markdown-wasm": {
+              "median_ns": 1281666.499999119,
+              "p25_ns": 1272708.749999765,
+              "p75_ns": 1292458.2499999814,
+              "p95_ns": 1338427.7499999371,
+              "samples": 388,
+              "matches_majority": true
+            },
+            "md4w": {
+              "median_ns": 967354.250000426,
+              "p25_ns": 963697.9999995674,
+              "p75_ns": 976177.1249995945,
+              "p95_ns": 1006120.1249995974,
+              "samples": 256,
+              "matches_majority": true
+            },
+            "marked": {
+              "median_ns": 6764500.499999485,
+              "p25_ns": 6689478.74999867,
+              "p75_ns": 6961676.999997508,
+              "p95_ns": 7196406.149997711,
+              "samples": 74,
+              "matches_majority": true
+            }
+          }
+        },
+        {
+          "name": "ref links ×1k",
+          "bytes": 41052,
+          "results": {
+            "ironmark": {
+              "median_ns": 638417.0000001177,
+              "p25_ns": 634458.2499996249,
+              "p75_ns": 644968.7500007713,
+              "p95_ns": 662520.8999997994,
+              "samples": 387,
+              "matches_majority": true
+            },
+            "markdown-wasm": {
+              "median_ns": 1292583.9999988966,
+              "p25_ns": 1284375.0000010915,
+              "p75_ns": 1307084.0000000317,
+              "p95_ns": 1356703.7999993772,
+              "samples": 383,
+              "matches_majority": true
+            },
+            "md4w": {
+              "median_ns": 1622979.4999999285,
+              "p25_ns": 1607270.5000005953,
+              "p75_ns": 1635104.2500000403,
+              "p95_ns": 1679593.2499999253,
+              "samples": 306,
+              "matches_majority": true
+            },
+            "marked": {
+              "median_ns": 5048166.499998842,
+              "p25_ns": 4983145.999997759,
+              "p75_ns": 5215520.999999171,
+              "p95_ns": 5732654.399997591,
+              "samples": 98,
+              "matches_majority": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "bun": [
+    {
+      "title": "CommonMark Spec",
+      "benches": [
+        {
+          "name": "spec (all examples)",
+          "bytes": 15570,
+          "results": {
+            "ironmark": {
+              "median_ns": 214421.87499999933,
+              "p25_ns": 207442.74999999846,
+              "p75_ns": 227750.06250000728,
+              "p95_ns": 291848.80000000953,
+              "samples": 500
+            },
+            "markdown-wasm": {
+              "median_ns": 328083.3333333249,
+              "p25_ns": 325302.16666665976,
+              "p75_ns": 332791.6666666416,
+              "p95_ns": 351578.00000002905,
+              "samples": 500
+            },
+            "md4w": {
+              "median_ns": 306194.33333333745,
+              "p25_ns": 301937.4166666656,
+              "p75_ns": 311718.9166666587,
+              "p95_ns": 328199.8999999777,
+              "samples": 500
+            },
+            "marked": {
+              "median_ns": 1745229.5000000503,
+              "p25_ns": 1708281.2500000272,
+              "p75_ns": 1804354.4999999313,
+              "p95_ns": 1980074.9999999881,
+              "samples": 280
+            },
+            "bun": {
+              "median_ns": 306749.8333333939,
+              "p25_ns": 303819.4166667078,
+              "p75_ns": 311722.0833332795,
+              "p95_ns": 326002.08333321154,
+              "samples": 500
+            }
+          }
+        }
+      ]
+    },
+    {
+      "title": "All Features",
+      "benches": [
+        {
+          "name": "all features",
+          "bytes": 1672,
+          "results": {
+            "ironmark": {
+              "median_ns": 12049.999999999272,
+              "p25_ns": 11779.174999992392,
+              "p75_ns": 12401.025000019674,
+              "p95_ns": 14138.715000001395,
+              "samples": 500,
+              "matches_majority": true
+            },
+            "markdown-wasm": {
+              "median_ns": 23170.89999999098,
+              "p25_ns": 22924.99999998654,
+              "p75_ns": 23587.499999985084,
+              "p95_ns": 25455.0300000119,
+              "samples": 500,
+              "matches_majority": true
+            },
+            "md4w": {
+              "median_ns": 21952.05000000442,
+              "p25_ns": 21483.299999999872,
+              "p75_ns": 22600.000000011278,
+              "p95_ns": 25393.749999989264,
+              "samples": 500,
+              "matches_majority": true
+            },
+            "marked": {
+              "median_ns": 146024.99999996327,
+              "p25_ns": 140929.24999999924,
+              "p75_ns": 159339.5999999757,
+              "p95_ns": 179917.2099999578,
+              "samples": 500,
+              "matches_majority": true
+            },
+            "bun": {
+              "median_ns": 17054.200000029596,
+              "p25_ns": 16841.70000002041,
+              "p75_ns": 17385.45000000613,
+              "p95_ns": 18497.05000002586,
+              "samples": 500,
+              "matches_majority": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "title": "Document Sizes",
+      "benches": [
+        {
+          "name": "mixed 1000 B",
+          "bytes": 1000,
+          "results": {
+            "ironmark": {
+              "median_ns": 5918.74999997799,
+              "p25_ns": 5825.000000004366,
+              "p75_ns": 6076.050000001487,
+              "p95_ns": 6437.499999992724,
+              "samples": 500,
+              "matches_majority": true
+            },
+            "markdown-wasm": {
+              "median_ns": 9808.300000008785,
+              "p25_ns": 9712.499999977808,
+              "p75_ns": 9983.299999987594,
+              "p95_ns": 10559.135000000877,
+              "samples": 500,
+              "matches_majority": true
+            },
+            "md4w": {
+              "median_ns": 11785.450000002129,
+              "p25_ns": 11557.275000018308,
+              "p75_ns": 12059.350000026825,
+              "p95_ns": 12704.315000016777,
+              "samples": 500,
+              "matches_majority": true
+            },
+            "marked": {
+              "median_ns": 106266.64999999774,
+              "p25_ns": 104785.42500002278,
+              "p75_ns": 108899.94999997727,
+              "p95_ns": 116576.0599999794,
+              "samples": 464,
+              "matches_majority": true
+            },
+            "bun": {
+              "median_ns": 9985.450000021954,
+              "p25_ns": 9829.199999967386,
+              "p75_ns": 10243.775000003552,
+              "p95_ns": 11646.905000020519,
+              "samples": 500,
+              "matches_majority": true
+            }
+          }
+        },
+        {
+          "name": "mixed 9.8 KB",
+          "bytes": 10000,
+          "results": {
+            "ironmark": {
+              "median_ns": 49710.449999975026,
+              "p25_ns": 49137.50000005166,
+              "p75_ns": 50388.550000025134,
+              "p95_ns": 51829.025000070025,
+              "samples": 500,
+              "matches_majority": true
+            },
+            "markdown-wasm": {
+              "median_ns": 76404.15000000758,
+              "p25_ns": 75548.94999993849,
+              "p75_ns": 77641.6250000466,
+              "p95_ns": 82061.66499997834,
+              "samples": 500,
+              "matches_majority": true
+            },
+            "md4w": {
+              "median_ns": 80687.50000002183,
+              "p25_ns": 78932.24999997983,
+              "p75_ns": 82313.52499999503,
+              "p95_ns": 86987.88499997591,
+              "samples": 500,
+              "matches_majority": true
+            },
+            "marked": {
+              "median_ns": 902083.5000001171,
+              "p25_ns": 886312.4999998035,
+              "p75_ns": 933187.5000002583,
+              "p95_ns": 1004712.5999997661,
+              "samples": 273,
+              "matches_majority": true
+            },
+            "bun": {
+              "median_ns": 75837.55000000565,
+              "p25_ns": 75031.2249999979,
+              "p75_ns": 78809.35000002864,
+              "p95_ns": 97830.23999998023,
+              "samples": 500,
+              "matches_majority": true
+            }
+          }
+        },
+        {
+          "name": "mixed 97.7 KB",
+          "bytes": 100000,
+          "results": {
+            "ironmark": {
+              "median_ns": 474027.6666664916,
+              "p25_ns": 463736.000000002,
+              "p75_ns": 481194.33333340567,
+              "p95_ns": 515794.3999999891,
+              "samples": 349,
+              "matches_majority": true
+            },
+            "markdown-wasm": {
+              "median_ns": 726635.5000001567,
+              "p25_ns": 717775.9999998444,
+              "p75_ns": 740510.1250000143,
+              "p95_ns": 772628.2750003292,
+              "samples": 342,
+              "matches_majority": true
+            },
+            "md4w": {
+              "median_ns": 734583.0000003844,
+              "p25_ns": 722676.999999976,
+              "p75_ns": 754624.7499999481,
+              "p95_ns": 804320.9500000557,
+              "samples": 335,
+              "matches_majority": true
+            },
+            "marked": {
+              "median_ns": 9035749.999999098,
+              "p25_ns": 8870020.999999724,
+              "p75_ns": 9392021.499999829,
+              "p95_ns": 10134012.399999848,
+              "samples": 55,
+              "matches_majority": true
+            },
+            "bun": {
+              "median_ns": 724010.5000000767,
+              "p25_ns": 719281.0000005921,
+              "p75_ns": 738604.2499999803,
+              "p95_ns": 759734.2000005483,
+              "samples": 342,
+              "matches_majority": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "title": "Block Types",
+      "benches": [
+        {
+          "name": "headings",
+          "bytes": 10580,
+          "results": {
+            "ironmark": {
+              "median_ns": 37533.35000001243,
+              "p25_ns": 36603.07499994814,
+              "p75_ns": 38861.4250000046,
+              "p95_ns": 42563.090000021475,
+              "samples": 500,
+              "matches_majority": true
+            },
+            "markdown-wasm": {
+              "median_ns": 86410.45000003942,
+              "p25_ns": 84969.79999995347,
+              "p75_ns": 88574.99999994616,
+              "p95_ns": 93212.9800000075,
+              "samples": 500,
+              "matches_majority": true
+            },
+            "md4w": {
+              "median_ns": 84993.75000001235,
+              "p25_ns": 83872.9250000597,
+              "p75_ns": 87101.05000004658,
+              "p95_ns": 92695.90000003518,
+              "samples": 500,
+              "matches_majority": true
+            },
+            "marked": {
+              "median_ns": 667781.4999998191,
+              "p25_ns": 654260.3749999217,
+              "p75_ns": 692630.3749999079,
+              "p95_ns": 755483.500000355,
+              "samples": 368,
+              "matches_majority": true
+            },
+            "bun": {
+              "median_ns": 71812.55000004967,
+              "p25_ns": 70712.45000001909,
+              "p75_ns": 73148.92500003225,
+              "p95_ns": 76576.87500004613,
+              "samples": 500,
+              "matches_majority": true
+            }
+          }
+        },
+        {
+          "name": "nested lists",
+          "bytes": 2940,
+          "results": {
+            "ironmark": {
+              "median_ns": 13370.800000029703,
+              "p25_ns": 13148.974999967324,
+              "p75_ns": 13669.75000000821,
+              "p95_ns": 14596.104999955058,
+              "samples": 500,
+              "matches_majority": true
+            },
+            "markdown-wasm": {
+              "median_ns": 15285.450000010314,
+              "p25_ns": 15070.899999955145,
+              "p75_ns": 15597.94999998303,
+              "p95_ns": 16597.77499999109,
+              "samples": 500,
+              "matches_majority": true
+            },
+            "md4w": {
+              "median_ns": 14439.599999968777,
+              "p25_ns": 14093.725000020639,
+              "p75_ns": 14967.72499999679,
+              "p95_ns": 16616.81000007775,
+              "samples": 500,
+              "matches_majority": true
+            },
+            "marked": {
+              "median_ns": 1315124.9999991707,
+              "p25_ns": 1254249.9999999562,
+              "p75_ns": 1401978.9999993008,
+              "p95_ns": 1565791.0000008997,
+              "samples": 371,
+              "matches_majority": true
+            },
+            "bun": {
+              "median_ns": 12810.399999943911,
+              "p25_ns": 12608.30000005626,
+              "p75_ns": 13263.525000002119,
+              "p95_ns": 15135.594999974272,
+              "samples": 500,
+              "matches_majority": true
+            }
+          }
+        },
+        {
+          "name": "table (100×10)",
+          "bytes": 8234,
+          "results": {
+            "ironmark": {
+              "median_ns": 29387.500000029835,
+              "p25_ns": 28772.95000007507,
+              "p75_ns": 30213.55000000767,
+              "p95_ns": 32428.749999971835,
+              "samples": 500,
+              "matches_majority": true
+            },
+            "markdown-wasm": {
+              "median_ns": 151538.71428576947,
+              "p25_ns": 149702.42857141007,
+              "p75_ns": 156397.3928570184,
+              "p95_ns": 165889.80000003302,
+              "samples": 464,
+              "matches_majority": true
+            },
+            "md4w": {
+              "median_ns": 113583.3499999535,
+              "p25_ns": 111306.22500004392,
+              "p75_ns": 117770.84999989711,
+              "p95_ns": 126203.57499996315,
+              "samples": 432,
+              "matches_majority": true
+            },
+            "marked": {
+              "median_ns": 420937.5000000364,
+              "p25_ns": 402937.6250005043,
+              "p75_ns": 451062.6250005316,
+              "p95_ns": 504145.6750005181,
+              "samples": 500,
+              "matches_majority": true
+            },
+            "bun": {
+              "median_ns": 71070.85000006919,
+              "p25_ns": 69873.97500010957,
+              "p75_ns": 74146.84999998826,
+              "p95_ns": 80896.66500005478,
+              "samples": 500,
+              "matches_majority": true
+            }
+          }
+        },
+        {
+          "name": "code blocks",
+          "bytes": 5290,
+          "results": {
+            "ironmark": {
+              "median_ns": 17818.74999996944,
+              "p25_ns": 16989.624999951047,
+              "p75_ns": 18681.27500001719,
+              "p95_ns": 20600.21000001143,
+              "samples": 500,
+              "matches_majority": true
+            },
+            "markdown-wasm": {
+              "median_ns": 35379.1500000625,
+              "p25_ns": 34990.64999996335,
+              "p75_ns": 36353.12500009605,
+              "p95_ns": 37847.144999950615,
+              "samples": 500,
+              "matches_majority": true
+            },
+            "md4w": {
+              "median_ns": 34287.45000001072,
+              "p25_ns": 33411.44999994867,
+              "p75_ns": 35414.59999992185,
+              "p95_ns": 37375.83499988432,
+              "samples": 500,
+              "matches_majority": true
+            },
+            "marked": {
+              "median_ns": 59756.19999999253,
+              "p25_ns": 57555.19999997887,
+              "p75_ns": 64075.97500005976,
+              "p95_ns": 70678.75000001547,
+              "samples": 500,
+              "matches_majority": true
+            },
+            "bun": {
+              "median_ns": 32295.79999997441,
+              "p25_ns": 31911.475000015344,
+              "p75_ns": 33020.799999985684,
+              "p95_ns": 35866.904999866165,
+              "samples": 500,
+              "matches_majority": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "title": "Inline-heavy",
+      "benches": [
+        {
+          "name": "inline heavy",
+          "bytes": 17090,
+          "results": {
+            "ironmark": {
+              "median_ns": 71418.75000006621,
+              "p25_ns": 69580.17500001006,
+              "p75_ns": 73395.82500003416,
+              "p95_ns": 79161.31000005407,
+              "samples": 500,
+              "matches_majority": true
+            },
+            "markdown-wasm": {
+              "median_ns": 194000.00000011155,
+              "p25_ns": 191654.49999991324,
+              "p75_ns": 197756.9166667763,
+              "p95_ns": 209105.999999944,
+              "samples": 426,
+              "matches_majority": true
+            },
+            "md4w": {
+              "median_ns": 206641.59999978438,
+              "p25_ns": 201695.8999998678,
+              "p75_ns": 213237.50000010477,
+              "p95_ns": 226775.96000004996,
+              "samples": 479,
+              "matches_majority": true
+            },
+            "marked": {
+              "median_ns": 2020771.0000013323,
+              "p25_ns": 1972999.7499998717,
+              "p75_ns": 2088958.750000529,
+              "p95_ns": 2269384.89999975,
+              "samples": 244,
+              "matches_majority": true
+            },
+            "bun": {
+              "median_ns": 172093.66666672094,
+              "p25_ns": 170838.45833288552,
+              "p75_ns": 175112.79166668223,
+              "p95_ns": 182327.88333301264,
+              "samples": 480,
+              "matches_majority": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "title": "Pathological",
+      "benches": [
+        {
+          "name": "backticks ×500",
+          "bytes": 125750,
+          "results": {
+            "ironmark": {
+              "median_ns": 116070.31250014188,
+              "p25_ns": 114385.37499998347,
+              "p75_ns": 120059.93750017296,
+              "p95_ns": 138333.29374997443,
+              "samples": 500,
+              "matches_majority": true
+            },
+            "markdown-wasm": {
+              "median_ns": 207000.00000003155,
+              "p25_ns": 204564.2916664292,
+              "p75_ns": 211661.4999998395,
+              "p95_ns": 226206.54166651852,
+              "samples": 396,
+              "matches_majority": true
+            },
+            "md4w": {
+              "median_ns": 292437.50000023283,
+              "p25_ns": 287791.7499999967,
+              "p75_ns": 303677.24999996426,
+              "p95_ns": 327564.4500005001,
+              "samples": 417,
+              "matches_majority": true
+            },
+            "marked": {
+              "median_ns": 85985250.00000155,
+              "p25_ns": 84435958.00000185,
+              "p75_ns": 86541957.99999797,
+              "p95_ns": 88728758.00000037,
+              "samples": 25,
+              "matches_majority": true
+            },
+            "bun": {
+              "median_ns": 33257271.000000402,
+              "p25_ns": 32992937.750001147,
+              "p75_ns": 33388333.500000045,
+              "p95_ns": 34089568.74999895,
+              "samples": 30,
+              "matches_majority": true
+            }
+          }
+        },
+        {
+          "name": "emphasis ×10k",
+          "bytes": 30000,
+          "results": {
+            "ironmark": {
+              "median_ns": 209062.50000007276,
+              "p25_ns": 205995.74999996548,
+              "p75_ns": 213733.34999971118,
+              "p95_ns": 224227.08000005514,
+              "samples": 474,
+              "matches_majority": true
+            },
+            "markdown-wasm": {
+              "median_ns": 236703.12499962165,
+              "p25_ns": 234799.4374999871,
+              "p75_ns": 240424.43749999622,
+              "p95_ns": 250454.23749979818,
+              "samples": 500,
+              "matches_majority": true
+            },
+            "md4w": {
+              "median_ns": 319944.3333329933,
+              "p25_ns": 315857.8333338179,
+              "p75_ns": 327409.7500000911,
+              "p95_ns": 346179.96666656836,
+              "samples": 500,
+              "matches_majority": true
+            },
+            "marked": {
+              "median_ns": 17901125.500000488,
+              "p25_ns": 17600677.749998793,
+              "p75_ns": 18126437.74999833,
+              "p95_ns": 18694353.649999175,
+              "samples": 30,
+              "matches_majority": true
+            },
+            "bun": {
+              "median_ns": 373381.99999976496,
+              "p25_ns": 368975.58333354635,
+              "p75_ns": 381885.41666719783,
+              "p95_ns": 401565.06666668673,
+              "samples": 442,
+              "matches_majority": true
+            }
+          }
+        },
+        {
+          "name": "table 1k rows",
+          "bytes": 91034,
+          "results": {
+            "ironmark": {
+              "median_ns": 272229.2500002368,
+              "p25_ns": 268073.00000018586,
+              "p75_ns": 281520.7500007091,
+              "p95_ns": 295766.6500002233,
+              "samples": 453,
+              "matches_majority": true
+            },
+            "markdown-wasm": {
+              "median_ns": 1480854.0000012727,
+              "p25_ns": 1467364.4999993485,
+              "p75_ns": 1501489.0000002198,
+              "p95_ns": 1552375.4999994708,
+              "samples": 336,
+              "matches_majority": true
+            },
+            "md4w": {
+              "median_ns": 1106250.0000007276,
+              "p25_ns": 1090000.0000001455,
+              "p75_ns": 1129625.000001397,
+              "p95_ns": 1174383.4000015338,
+              "samples": 449,
+              "matches_majority": true
+            },
+            "marked": {
+              "median_ns": 4454625.0000003055,
+              "p25_ns": 4307812.999999441,
+              "p75_ns": 4670208.249998723,
+              "p95_ns": 5348726.60000201,
+              "samples": 110,
+              "matches_majority": true
+            },
+            "bun": {
+              "median_ns": 752415.9999993572,
+              "p25_ns": 737417.0000002778,
+              "p75_ns": 840750.0000030268,
+              "p95_ns": 1609233.599998697,
+              "samples": 493,
+              "matches_majority": true
+            }
+          }
+        },
+        {
+          "name": "ref links ×1k",
+          "bytes": 41052,
+          "results": {
+            "ironmark": {
+              "median_ns": 529020.7500001998,
+              "p25_ns": 515578.12500050204,
+              "p75_ns": 553114.62499958,
+              "p95_ns": 738041.4999988716,
+              "samples": 446,
+              "matches_majority": true
+            },
+            "markdown-wasm": {
+              "median_ns": 1245229.0000001085,
+              "p25_ns": 1233427.0000019388,
+              "p75_ns": 1263676.5000024752,
+              "p95_ns": 1316268.7500000175,
+              "samples": 400,
+              "matches_majority": true
+            },
+            "md4w": {
+              "median_ns": 1571957.9999968118,
+              "p25_ns": 1543667.000001733,
+              "p75_ns": 1596582.9999986454,
+              "p95_ns": 1668032.799998764,
+              "samples": 317,
+              "matches_majority": true
+            },
+            "marked": {
+              "median_ns": 5792792.00000019,
+              "p25_ns": 5636083.999997936,
+              "p75_ns": 5959749.999998166,
+              "p95_ns": 6537491.599998611,
+              "samples": 85,
+              "matches_majority": true
+            },
+            "bun": {
+              "median_ns": 1076729.5000005106,
+              "p25_ns": 1068333.000000166,
+              "p75_ns": 1091322.9999996475,
+              "p95_ns": 1134612.7999984673,
+              "samples": 462,
+              "matches_majority": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

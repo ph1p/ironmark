@@ -55,6 +55,7 @@ let safe = render_html("<script>alert(1)</script>", &ParseOptions {
 - **[HTML to Markdown](https://ph1p.github.io/ironmark/js/html-to-markdown)** conversion.
 - **[MDX](https://ph1p.github.io/ironmark/mdx)** and plain Markdown compiled to JSX, with `@mdx-js/mdx`-style [components](https://ph1p.github.io/ironmark/mdx/components).
 - **Extensions**, on by default: tables, task lists, strikethrough, highlight, underline, autolinks and more. See [options](https://ph1p.github.io/ironmark/config/options) and [presets](https://ph1p.github.io/ironmark/config/presets).
+- **Footnotes**: use `[^label]` and `[^label]: note` for numbered notes and backlinks. Enable with `enableFootnotes: true` (JS), `enable_footnotes: true` (Rust), or `--footnotes` (CLI).
 - **[Security](https://ph1p.github.io/ironmark/config/security)**: dangerous URLs are always stripped. Raw HTML escaping, nesting limits and input size limits handle untrusted input.
 - **[Small bundles](https://ph1p.github.io/ironmark/js/subpaths)**: subpath imports such as `ironmark/html` load only the binary they need.
 - **[Rust](https://ph1p.github.io/ironmark/rust)** API with Cargo features, plus a [C API](https://ph1p.github.io/ironmark/rust/c).

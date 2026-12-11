@@ -102,6 +102,8 @@ export interface ParseOptions {
    * reads a leading `---` as a thematic break. Default: false.
    */
   enableFrontmatter?: boolean;
+  /** Enable numbered footnotes with `[^label]` references and definitions. Default: false. */
+  enableFootnotes?: boolean;
 }
 
 // ─── ANSI options ─────────────────────────────────────────────────────────────
@@ -204,6 +206,7 @@ export type AstNode =
   | { HtmlBlock: { literal: string } }
   | { MdxFlow: { literal: string } }
   | { MdxEsm: { literal: string } }
+  | { FootnoteDefinition: { label: string; children: AstNode[] } }
   | { Table: TableData }
   | "ThematicBreak";
 

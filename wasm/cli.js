@@ -34,6 +34,7 @@ OPTIONS (all formats):
     --no-task-lists             Disable - [x] task list syntax
     --math                      Enable $inline$ and $$display$$ math
     --wiki-links                Enable [[wiki link]] syntax
+    --footnotes                 Enable numbered footnotes
     --capabilities              Print machine-readable capabilities JSON and exit
     --default-options           Print resolved default options JSON and exit
     --list-presets              Print all preset names and their options and exit
@@ -158,6 +159,9 @@ for (let i = 0; i < args.length; i++) {
       break;
     case "--math":
       parseOptions.enableLatexMath = true;
+      break;
+    case "--footnotes":
+      parseOptions.enableFootnotes = true;
       break;
     case "--wiki-links":
       parseOptions.enableWikiLinks = true;

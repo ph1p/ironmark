@@ -41,6 +41,10 @@
 .prose a:hover {
   @apply text-blue-500 dark:text-blue-300;
 }
+.prose [data-footnote-ref]:target,
+.prose [data-footnotes] > ol > li:target {
+  @apply rounded-sm bg-blue-50 dark:bg-blue-950/60;
+}
 .prose strong {
   @apply text-zinc-900 dark:text-zinc-50 font-semibold;
 }

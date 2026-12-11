@@ -103,6 +103,22 @@ impl<'a> InlineScanner<'a> {
                     }
                 }
                 b'[' => {
+                    if let Some(footnotes) = &self.footnotes
+                        && let Some((label, width)) =
+                            crate::footnotes::label(&self.input[self.pos..])
+                        && let Some(index) = footnotes.index(label)
+                    {
+                        self.flush_text_range(text_start, self.pos);
+                        let end = self.pos + width;
+                        self.items.push(InlineItem::Footnote {
+                            index,
+                            start: self.pos,
+                            end,
+                        });
+                        self.pos = end;
+                        text_start = end;
+                        continue;
+                    }
                     // Wiki link: [[text]] — checked before normal bracket handling
                     if self.opts.enable_wiki_links
                         && self.pos + 1 < len

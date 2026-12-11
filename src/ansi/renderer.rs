@@ -43,9 +43,30 @@ impl<'a> AnsiRenderer<'a> {
     pub(super) fn render_block(&mut self, block: &Block) {
         match block {
             Block::Document { children } => {
-                for child in children {
+                let (body, definitions) = if self.opts.enable_footnotes {
+                    crate::footnotes::split_definitions(children)
+                } else {
+                    (children.as_slice(), &[][..])
+                };
+                self.bufs.footnotes = crate::footnotes::Footnotes::new(definitions, false);
+                for child in body {
                     self.render_block(child);
                 }
+                let mut position = 0;
+                while let Some(children) = self
+                    .bufs
+                    .footnotes
+                    .as_ref()
+                    .and_then(|state| state.definition(definitions, position))
+                {
+                    use std::fmt::Write;
+                    position += 1;
+                    let _ = writeln!(self.out, "\n[{position}]");
+                    for child in children {
+                        self.render_block(child);
+                    }
+                }
+                self.bufs.footnotes = None;
             }
 
             Block::Heading { level, raw } => {
@@ -360,7 +381,10 @@ impl<'a> AnsiRenderer<'a> {
                 self.render_list_item(block, &ListKind::Bullet(b'-'));
             }
 
-            Block::HtmlBlock { .. } | Block::MdxFlow { .. } | Block::MdxEsm { .. } => {}
+            Block::HtmlBlock { .. }
+            | Block::MdxFlow { .. }
+            | Block::MdxEsm { .. }
+            | Block::FootnoteDefinition { .. } => {}
 
             Block::Table(table) => {
                 self.render_table(table);

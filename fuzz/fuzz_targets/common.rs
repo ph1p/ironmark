@@ -32,8 +32,9 @@ pub fn split_options(data: &[u8]) -> (ParseOptions, &[u8]) {
         enable_latex_math: on(17),
         enable_mdx: on(18),
         enable_frontmatter: on(19),
-        // Bits 20-23: tiny nesting limit (0 keeps the default 128).
-        max_nesting_depth: match (bits >> 20) & 0xf {
+        enable_footnotes: on(20),
+        // Bits 21-23: tiny nesting limit (0 keeps the default 128).
+        max_nesting_depth: match (bits >> 21) & 0x7 {
             0 => 128,
             n => n as usize,
         },

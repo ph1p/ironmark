@@ -48,9 +48,11 @@ pub const IRONMARK_OPT_LATEX_MATH: u64 = 1 << 17;
 pub const IRONMARK_OPT_MDX: u64 = 1 << 18;
 /// `IronmarkOptions::flags` bit: skip a leading `---`/`+++` front matter block.
 pub const IRONMARK_OPT_FRONTMATTER: u64 = 1 << 19;
+/// `IronmarkOptions::flags` bit: numbered footnotes.
+pub const IRONMARK_OPT_FOOTNOTES: u64 = 1 << 20;
 
 /// Every flag bit this version understands.
-pub const IRONMARK_OPT_ALL: u64 = (1 << 20) - 1;
+pub const IRONMARK_OPT_ALL: u64 = (1 << 21) - 1;
 
 /// Options for [`ironmark_render_html_with_options`]. Start from
 /// [`ironmark_options_default`] and toggle bits, so new fields and flags
@@ -97,7 +99,8 @@ impl IronmarkOptions {
                 | bit(o.enable_wiki_links, IRONMARK_OPT_WIKI_LINKS)
                 | bit(o.enable_latex_math, IRONMARK_OPT_LATEX_MATH)
                 | bit(o.enable_mdx, IRONMARK_OPT_MDX)
-                | bit(o.enable_frontmatter, IRONMARK_OPT_FRONTMATTER),
+                | bit(o.enable_frontmatter, IRONMARK_OPT_FRONTMATTER)
+                | bit(o.enable_footnotes, IRONMARK_OPT_FOOTNOTES),
             max_nesting_depth: o.max_nesting_depth,
             max_input_size: o.max_input_size,
         }
@@ -133,6 +136,7 @@ impl IronmarkOptions {
             enable_latex_math: on(IRONMARK_OPT_LATEX_MATH),
             enable_mdx: on(IRONMARK_OPT_MDX),
             enable_frontmatter: on(IRONMARK_OPT_FRONTMATTER),
+            enable_footnotes: on(IRONMARK_OPT_FOOTNOTES),
         })
     }
 }
@@ -232,7 +236,7 @@ pub unsafe extern "C" fn ironmark_free(ptr: *mut c_char) {
 mod tests {
     use super::*;
 
-    const FLAGS: [(&str, u64); 20] = [
+    const FLAGS: [(&str, u64); 21] = [
         ("HARD_BREAKS", IRONMARK_OPT_HARD_BREAKS),
         ("HIGHLIGHT", IRONMARK_OPT_HIGHLIGHT),
         ("STRIKETHROUGH", IRONMARK_OPT_STRIKETHROUGH),
@@ -256,6 +260,7 @@ mod tests {
         ("LATEX_MATH", IRONMARK_OPT_LATEX_MATH),
         ("MDX", IRONMARK_OPT_MDX),
         ("FRONTMATTER", IRONMARK_OPT_FRONTMATTER),
+        ("FOOTNOTES", IRONMARK_OPT_FOOTNOTES),
     ];
 
     fn render(md: &str, opts: Option<&IronmarkOptions>) -> Option<String> {

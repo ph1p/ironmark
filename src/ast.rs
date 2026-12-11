@@ -61,6 +61,9 @@ pub enum Block {
     /// [`enable_mdx`](crate::ParseOptions::enable_mdx) is set. `literal` is the
     /// verbatim JavaScript source.
     MdxEsm { literal: String },
+    /// A footnote definition. Definitions from any container are collected at the
+    /// end of the document; inline references remain in the raw Markdown.
+    FootnoteDefinition { label: String, children: Vec<Block> },
     /// A thematic break (`---`, `***`, or `___`). Renders as `<hr />`.
     ThematicBreak,
     /// A pipe table. See [`TableData`] for the cell layout.

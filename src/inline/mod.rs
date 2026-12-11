@@ -247,7 +247,7 @@ pub(crate) fn parse_inline_pass(
     // Emit straight into `out` and roll back on bail-out; staging in a scratch
     // buffer cost a second copy of every simple paragraph.
     let mark = out.len();
-    if try_emit_common_inline(out, raw, opts) {
+    if (bufs.footnotes.is_none() || !raw.contains("[^")) && try_emit_common_inline(out, raw, opts) {
         return;
     }
     out.truncate(mark);
@@ -315,6 +315,7 @@ pub(crate) struct InlineBuffers {
     pub(crate) scratch: String,
     /// Wrap MDX pieces in NUL sentinels for the JSX converter instead of emitting them raw.
     pub(crate) mdx_sentinels: bool,
+    pub(crate) footnotes: Option<Box<crate::footnotes::Footnotes>>,
 }
 
 impl InlineBuffers {
@@ -330,6 +331,7 @@ impl InlineBuffers {
             scan_key: DEFAULT_SCAN_KEY,
             scratch: String::new(),
             mdx_sentinels: false,
+            footnotes: None,
         }
     }
 
@@ -468,6 +470,11 @@ enum InlineItem {
     },
     LinkStart(u16),
     LinkEnd,
+    Footnote {
+        index: usize,
+        start: usize,
+        end: usize,
+    },
     /// `[[text]]` wiki link. The range covers the text between the `[[` and `]]`.
     WikiLink(usize, usize),
     /// `$...$` inline math. Range covers content (excluding delimiters).
@@ -499,6 +506,7 @@ struct InlineScanner<'a> {
     delims: &'a mut Vec<usize>,
     brackets: &'a mut Vec<BracketInfo>,
     links: &'a mut Vec<LinkInfo>,
+    footnotes: Option<&'a mut crate::footnotes::Footnotes>,
     /// `backtick_last[n]` = last byte offset of a run of length `n` (`u32::MAX` = absent).
     /// Covers lengths 1–63; longer runs go into the overflow map (only allocated when needed).
     /// Pre-populated at construction for O(1) bail in `scan_code_span`.
@@ -541,6 +549,7 @@ impl<'a> InlineScanner<'a> {
             delims: &mut bufs.delims,
             brackets: &mut bufs.brackets,
             links: &mut bufs.links,
+            footnotes: bufs.footnotes.as_deref_mut(),
             has_backtick_index,
             backtick_last,
             backtick_last_long,

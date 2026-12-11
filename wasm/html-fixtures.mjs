@@ -103,6 +103,7 @@ function assertOptions(full, html) {
     ["enableWikiLinks", "[[Page]]"],
     ["enableLatexMath", "$x$"],
     ["enableFrontmatter", "---\ntitle: x\n---\n# Hi"],
+    ["enableFootnotes", "See [^note] again [^note].\n\n[^note]: A **note**."],
     ["safe", "<b>raw</b>"],
     ["deterministic", "a   b"],
   ];
@@ -240,5 +241,5 @@ export const htmlChecks = [
 
 export function runHtmlChecks(reference, candidate, context) {
   for (const [, check] of htmlChecks) check(reference, candidate, context);
-  return { groups: htmlChecks.length, spec_examples: 652, public_option_keys: 23 };
+  return { groups: htmlChecks.length, spec_examples: 652, public_option_keys: 24 };
 }

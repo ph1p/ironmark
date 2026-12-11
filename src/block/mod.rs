@@ -101,8 +101,11 @@ pub(crate) fn render_html_impl(
     let body = replace_nul(prepare_input(markdown, options, u32::MAX as usize));
     let markdown = truncate_to_limit(&body, u32::MAX as usize);
     let mut parser = BlockParser::new(markdown, options);
-    parser.render_mode = true;
-    parser.src_ranges = Vec::with_capacity(estimate_block_count(markdown.len()));
+    // Footnotes render in reference order, independently of their source offsets.
+    parser.render_mode = !options.enable_footnotes || !markdown.contains("[^");
+    if parser.render_mode {
+        parser.src_ranges = Vec::with_capacity(estimate_block_count(markdown.len()));
+    }
     let doc = parser.parse();
     let mut out = if markdown.len() <= 256 {
         String::with_capacity(markdown.len() + 32)
@@ -375,6 +378,7 @@ enum OpenBlockType {
         content_col: usize,
         started_blank: bool,
     },
+    Footnote(String),
     // Not boxed: the heap allocation for Box<FencedCodeData> is measurably expensive
     // when parsing many top-level fenced code blocks (100+ boxes/frees ≈ 3 µs).
     // OpenBlockType lives in a Vec<OpenBlock> with max depth ~16, so the extra inline
@@ -491,6 +495,9 @@ pub(crate) struct BlockParser<'a> {
     permissive_atx_headers: bool,
     no_html_blocks: bool,
     enable_mdx: bool,
+    enable_footnotes: bool,
+    open_footnote: Option<usize>,
+    footnotes: Vec<Block>,
     /// Render-mode deferred-text stream, shared by code blocks, paragraphs, and
     /// headings. Each entry is `(start, end)` into `self.input`, pushed in document
     /// order by `defer_raw`/`finalize_block`. The corresponding `literal`/`raw` is
@@ -526,6 +533,9 @@ impl<'a> BlockParser<'a> {
                 || options.disable_raw_html
                 || options.enable_mdx,
             enable_mdx: options.enable_mdx,
+            enable_footnotes: options.enable_footnotes,
+            open_footnote: None,
+            footnotes: Vec::new(),
             src_ranges: Vec::new(),
             render_mode: false,
         }
@@ -572,7 +582,8 @@ impl<'a> BlockParser<'a> {
         while self.open.len() > 1 {
             self.close_top_block();
         }
-        let doc = self.open.pop().unwrap();
+        let mut doc = self.open.pop().unwrap();
+        doc.children.append(&mut self.footnotes);
         Block::Document {
             children: doc.children,
         }
@@ -867,6 +878,9 @@ impl<'a> BlockParser<'a> {
 
     fn mark_blank_on_list_items(&mut self) {
         if let Some(idx) = self.last_list_item_idx {
+            if self.open_footnote.is_some_and(|note| note > idx) {
+                return;
+            }
             if self.open_blockquotes == 0 {
                 self.open[idx].had_blank_in_item = true;
                 return;
@@ -888,6 +902,7 @@ impl<'a> BlockParser<'a> {
     fn close_top_block(&mut self) {
         let block = self.open.pop().unwrap();
         match &block.block_type {
+            OpenBlockType::Footnote(_) => self.open_footnote = None,
             OpenBlockType::BlockQuote => {
                 self.open_blockquotes -= 1;
             }

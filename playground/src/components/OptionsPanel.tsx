@@ -27,6 +27,7 @@ const OPTION_LABELS: OptionEntry[] = [
   { separator: "Extra extensions" },
   { key: "enable_wiki_links", label: "Wiki links", description: "[[link]] → <a href>" },
   { key: "enable_latex_math", label: "LaTeX math", description: "$inline$ and $$display$$ math" },
+  { key: "enable_footnotes", label: "Footnotes", description: "[^label] and [^label]: definition" },
   {
     key: "enable_mdx",
     label: "MDX",

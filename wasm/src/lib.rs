@@ -48,6 +48,7 @@ fn build_options(flags: u32) -> ParseOptions {
         enable_latex_math: on(17),
         enable_mdx: on(18),
         enable_frontmatter: on(19),
+        enable_footnotes: on(20),
         max_nesting_depth: 128,
         max_input_size: WASM_MAX_INPUT_SIZE,
     }

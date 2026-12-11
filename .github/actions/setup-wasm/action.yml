@@ -18,8 +18,8 @@ runs:
     - name: Install binaryen
       shell: bash
       run: |
-        curl -fsSL https://github.com/WebAssembly/binaryen/releases/download/version_131/binaryen-version_131-x86_64-linux.tar.gz | tar -xz
-        sudo cp binaryen-version_131/bin/* /usr/local/bin/
+        curl -fsSL https://github.com/WebAssembly/binaryen/releases/download/version_134.a/binaryen-version_134.a-x86_64-linux.tar.gz | tar -xz
+        sudo cp binaryen-version_134.a/bin/* /usr/local/bin/
 
     - uses: actions/setup-node@v7
       with:

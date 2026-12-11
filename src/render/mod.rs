@@ -168,6 +168,16 @@ pub(crate) fn render_block(
     let mut src_range_idx: usize = 0;
 
     if let Block::Document { children } = block {
+        if opts.enable_footnotes {
+            let (body, definitions) = crate::footnotes::split_definitions(children);
+            if let Some(footnotes) = crate::footnotes::Footnotes::new(definitions, true) {
+                bufs.footnotes = Some(footnotes);
+                render_document_children(body, ctx, out, bufs, &mut src_range_idx);
+                render_footnotes(definitions, ctx, out, bufs, &mut src_range_idx);
+                bufs.footnotes = None;
+                return;
+            }
+        }
         match children.as_slice() {
             [child] => {
                 render_single_child_doc(child, ctx, out, bufs, &mut src_range_idx);
@@ -204,6 +214,53 @@ pub(crate) fn render_block(
             }
         }
     }
+}
+
+fn render_footnotes(
+    definitions: &[Block],
+    ctx: RenderCtx<'_>,
+    out: &mut String,
+    bufs: &mut InlineBuffers,
+    src_range_idx: &mut usize,
+) {
+    use std::fmt::Write;
+
+    // Rendering a note can discover new references, including references back
+    // to notes already rendered. Emit backlinks once all counts are known.
+    let mut notes = Vec::new();
+    while let Some(children) = bufs
+        .footnotes
+        .as_ref()
+        .and_then(|state| state.definition(definitions, notes.len()))
+    {
+        let mut body = String::new();
+        render_document_children(children, ctx, &mut body, bufs, src_range_idx);
+        notes.push((
+            body,
+            matches!(children.last(), Some(Block::Paragraph { .. })),
+        ));
+    }
+    if notes.is_empty() {
+        return;
+    }
+
+    out.push_str("<section data-footnotes=\"\" class=\"footnotes\" aria-labelledby=\"footnote-label\">\n<h2 id=\"footnote-label\">Footnotes</h2>\n<ol>\n");
+    for (position, (body, ends_in_paragraph)) in notes.into_iter().enumerate() {
+        let _ = writeln!(out, "<li id=\"fn-{}\">", position + 1);
+        let paragraph = ends_in_paragraph
+            .then(|| body.strip_suffix("</p>\n"))
+            .flatten();
+        out.push_str(paragraph.unwrap_or(&body));
+        bufs.footnotes
+            .as_ref()
+            .unwrap()
+            .write_backlinks(position, out);
+        if paragraph.is_some() {
+            out.push_str("</p>");
+        }
+        out.push_str("\n</li>\n");
+    }
+    out.push_str("</ol>\n</section>\n");
 }
 
 /// Render all direct children of a Document block without allocating a Work stack.
@@ -244,6 +301,7 @@ fn render_document_children<'a>(
                 }
             }
             Block::MdxFlow { literal } => render_mdx_flow(out, literal, ctx, bufs),
+            Block::FootnoteDefinition { .. } => {}
             Block::MdxEsm { literal } => {
                 if bufs.mdx_sentinels {
                     crate::mdx::push_sentinel(out, 'M', literal);
@@ -375,6 +433,7 @@ fn render_one<'a>(
             }
         }
         Block::ThematicBreak => out.push_str("<hr />\n"),
+        Block::FootnoteDefinition { .. } => {}
         Block::Heading { level, raw } => {
             render_heading(out, *level, raw, ctx, bufs, src_range_idx);
         }

@@ -61,6 +61,7 @@
 //! | `[[wiki]]` | `<a href="wiki">` | [`enable_wiki_links`](ParseOptions::enable_wiki_links) |
 //! | `$math$` | `<span class="math-inline">` | [`enable_latex_math`](ParseOptions::enable_latex_math) |
 //! | `$$math$$` | `<span class="math-display">` | [`enable_latex_math`](ParseOptions::enable_latex_math) |
+//! | `[^note]` | Numbered footnote reference | [`enable_footnotes`](ParseOptions::enable_footnotes) |
 //! | `# heading` with `id=` | `<h1 id="heading">` | [`enable_heading_ids`](ParseOptions::enable_heading_ids) |
 //! | `# heading` with anchor | `<h1>… <a class="anchor">` | [`enable_heading_anchors`](ParseOptions::enable_heading_anchors) |
 //! | `#Heading` (no space) | `<h1>` | [`permissive_atx_headers`](ParseOptions::permissive_atx_headers) |
@@ -72,6 +73,7 @@ mod block;
 mod document;
 #[cfg_attr(not(feature = "html"), allow(dead_code))]
 mod entities;
+mod footnotes;
 mod frontmatter;
 #[cfg_attr(not(feature = "html"), allow(dead_code))]
 mod html;
@@ -250,6 +252,8 @@ pub struct ParseOptions {
     /// CommonMark reads a leading `---` as a thematic break or setext underline.
     /// Default: `false`.
     pub enable_frontmatter: bool,
+    /// Enable numbered footnotes with `[^label]` and `[^label]:` definitions. Default: `false`.
+    pub enable_footnotes: bool,
 }
 
 impl Default for ParseOptions {
@@ -277,6 +281,7 @@ impl Default for ParseOptions {
             enable_latex_math: false,
             enable_mdx: false,
             enable_frontmatter: false,
+            enable_footnotes: false,
         }
     }
 }

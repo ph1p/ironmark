@@ -74,6 +74,9 @@ pub fn render_text(markdown: &str, options: &ParseOptions) -> String {
 /// assert_eq!(headings[1].level, 2);
 /// ```
 pub fn extract_headings(markdown: &str, options: &ParseOptions) -> Vec<HeadingInfo> {
+    if options.enable_footnotes {
+        return analyze(markdown, options).headings;
+    }
     with_renderer(markdown, options, |doc, r| {
         let mut headings = Vec::new();
         for_each_block(doc, &mut |block| {
@@ -105,6 +108,9 @@ pub fn extract_headings(markdown: &str, options: &ParseOptions) -> Vec<HeadingIn
 /// assert_eq!(links[2].url, "/r");
 /// ```
 pub fn extract_links(markdown: &str, options: &ParseOptions) -> Vec<LinkInfo> {
+    if options.enable_footnotes {
+        return analyze(markdown, options).links;
+    }
     with_renderer(markdown, options, |doc, r| {
         let mut links = Vec::new();
         for_each_block(doc, &mut |block| match block {
@@ -276,9 +282,10 @@ impl<'a> TextRenderer<'a> {
             Block::CodeBlock { literal, .. } => {
                 out.push_str(literal.strip_suffix('\n').unwrap_or(literal));
             }
-            Block::Document { children }
-            | Block::BlockQuote { children }
-            | Block::ListItem { children, .. } => self.blocks(children, "\n\n", out),
+            Block::Document { children } => self.document(children, out),
+            Block::BlockQuote { children } | Block::ListItem { children, .. } => {
+                self.blocks(children, "\n\n", out)
+            }
             Block::List {
                 tight, children, ..
             } => self.blocks(children, if *tight { "\n" } else { "\n\n" }, out),
@@ -300,8 +307,36 @@ impl<'a> TextRenderer<'a> {
             Block::HtmlBlock { .. }
             | Block::MdxFlow { .. }
             | Block::MdxEsm { .. }
+            | Block::FootnoteDefinition { .. }
             | Block::ThematicBreak => {}
         }
+    }
+
+    fn document(&mut self, children: &[Block], out: &mut String) {
+        let (body, definitions) = if self.opts.enable_footnotes {
+            crate::footnotes::split_definitions(children)
+        } else {
+            (children, &[][..])
+        };
+        self.bufs.footnotes = crate::footnotes::Footnotes::new(definitions, false);
+        self.blocks(body, "\n\n", out);
+
+        let mut position = 0;
+        while let Some(children) = self
+            .bufs
+            .footnotes
+            .as_ref()
+            .and_then(|state| state.definition(definitions, position))
+        {
+            use std::fmt::Write;
+            position += 1;
+            let _ = write!(out, "\n\n[{position}]");
+            if !children.is_empty() {
+                out.push(' ');
+                self.blocks(children, "\n\n", out);
+            }
+        }
+        self.bufs.footnotes = None;
     }
 }
 

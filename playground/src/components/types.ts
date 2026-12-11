@@ -64,6 +64,7 @@ export type ParseOptions = {
   permissive_atx_headers: boolean;
   enable_wiki_links: boolean;
   enable_latex_math: boolean;
+  enable_footnotes: boolean;
   enable_mdx: boolean;
 };
 
@@ -86,5 +87,6 @@ export const DEFAULT_PARSE_OPTIONS: ParseOptions = {
   permissive_atx_headers: false,
   enable_wiki_links: false,
   enable_latex_math: false,
+  enable_footnotes: false,
   enable_mdx: false,
 };

@@ -112,6 +112,14 @@ imports React components from \`components.jsx\`, rendered live in Preview.
 Line one
 Line two (hard break when enabled)
 
+## Footnotes *(enable in Options)*
+
+A footnote can cite a source.[^source] Reuse the label to point to the same note.[^source]
+
+[^source]: The [CommonMark spec](https://spec.commonmark.org/) describes the core Markdown syntax.
+
+    Footnotes can include **formatted text** and multiple paragraphs.
+
 ---
 
 *ironmark — fast CommonMark-compliant Markdown in Rust*
@@ -238,6 +246,7 @@ export async function initPlayground(args: InitPlaygroundArgs): Promise<Playgrou
       permissiveAtxHeaders: o.permissive_atx_headers,
       enableWikiLinks: o.enable_wiki_links,
       enableLatexMath: o.enable_latex_math,
+      enableFootnotes: o.enable_footnotes,
       enableMdx: o.enable_mdx,
     };
   }

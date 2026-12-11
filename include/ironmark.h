@@ -56,9 +56,10 @@ extern "C" {
 #define IRONMARK_OPT_LATEX_MATH (UINT64_C(1) << 17)            /* $math$ and $$math$$ */
 #define IRONMARK_OPT_MDX (UINT64_C(1) << 18)                   /* MDX; trusted authors only */
 #define IRONMARK_OPT_FRONTMATTER (UINT64_C(1) << 19)           /* skip leading front matter */
+#define IRONMARK_OPT_FOOTNOTES (UINT64_C(1) << 20)             /* numbered footnotes */
 
 /* Every flag bit this version understands. */
-#define IRONMARK_OPT_ALL ((UINT64_C(1) << 20) - 1)
+#define IRONMARK_OPT_ALL ((UINT64_C(1) << 21) - 1)
 
 /**
  * ironmark_options — parse options for ironmark_render_html_with_options.

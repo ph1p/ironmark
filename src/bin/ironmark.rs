@@ -29,6 +29,7 @@
 //! | `--math` | Enable `$inline$` and `$$display$$` math syntax |
 //! | `--wiki-links` | Enable `[[wiki link]]` syntax |
 //! | `--frontmatter` | Skip a leading `---`/`+++` front matter block |
+//! | `--footnotes` | Enable numbered footnotes |
 //! | `--max-size N` | Truncate input to N bytes (0 = unlimited, default: 0) |
 //! | `--help`, `-h` | Print this help and exit |
 //! | `--version`, `-V` | Print version and exit |
@@ -68,6 +69,7 @@ OPTIONS (all formats):
     --math                        Enable $inline$ and $$display$$ math
     --wiki-links                  Enable [[wiki link]] syntax
     --frontmatter                 Skip a leading ---/+++ front matter block
+    --footnotes                   Enable numbered footnotes
     --max-size N                  Truncate input to N bytes (0 = unlimited)
     -h, --help                    Print this help and exit
     -V, --version                 Print version and exit
@@ -136,6 +138,7 @@ fn main() {
             "--math" => parse_opts.enable_latex_math = true,
             "--wiki-links" => parse_opts.enable_wiki_links = true,
             "--frontmatter" => parse_opts.enable_frontmatter = true,
+            "--footnotes" => parse_opts.enable_footnotes = true,
             "-w" | "--width" => {
                 i += 1;
                 if i >= args.len() {

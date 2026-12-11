@@ -142,6 +142,25 @@ fn render_block(block: &Block, out: &mut String, depth: usize, in_list_item: boo
                 render_block(child, out, depth, i == 0);
             }
         }
+        Block::FootnoteDefinition { label, children } => {
+            out.push_str("[^");
+            out.push_str(label);
+            out.push_str("]:\n");
+            let mut body = String::new();
+            for (index, child) in children.iter().enumerate() {
+                if index != 0 {
+                    body.push('\n');
+                }
+                render_block(child, &mut body, depth, false);
+            }
+            for line in body.lines() {
+                if !line.is_empty() {
+                    out.push_str("    ");
+                    out.push_str(line);
+                }
+                out.push('\n');
+            }
+        }
         Block::HtmlBlock { literal } | Block::MdxFlow { literal } | Block::MdxEsm { literal } => {
             out.push_str(literal);
             if !literal.ends_with('\n') {

@@ -61,6 +61,7 @@ export const PRESETS = deepFreeze({
     enableAutolink: false,
     enableWikiLinks: false,
     enableLatexMath: false,
+    enableFootnotes: false,
     permissiveAtxHeaders: false,
     collapseWhitespace: false,
     disableRawHtml: true,
@@ -247,6 +248,7 @@ export function createCapabilities(formats) {
       "enableLatexMath",
       "enableMdx",
       "enableFrontmatter",
+      "enableFootnotes",
     ],
     security: ["disableRawHtml", "noHtmlBlocks", "noHtmlSpans", "tagFilter"],
   });
@@ -273,6 +275,7 @@ export const DEFAULT_OPTIONS = deepFreeze({
   enableLatexMath: false,
   enableMdx: false,
   enableFrontmatter: false,
+  enableFootnotes: false,
 });
 
 const FLAG_BITS = Object.fromEntries(Object.keys(DEFAULT_OPTIONS).map((key, i) => [key, 1 << i]));

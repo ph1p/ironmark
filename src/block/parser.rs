@@ -161,7 +161,11 @@ impl<'a> BlockParser<'a> {
         let mut all_matched = true;
         let mut i = 1;
 
-        if num_open > 2 && line.partial_spaces == 0 && self.open_blockquotes == 0 {
+        if num_open > 2
+            && line.partial_spaces == 0
+            && self.open_blockquotes == 0
+            && self.open_footnote.is_none()
+        {
             let tip_is_leaf = matches!(
                 self.open[num_open - 1].block_type,
                 OpenBlockType::Paragraph
@@ -205,6 +209,16 @@ impl<'a> BlockParser<'a> {
                     if indent <= 3 && ns_byte == b'>' {
                         line.advance_to_nonspace();
                         advance_past_blockquote_marker(&mut line);
+                        matched = i + 1;
+                    } else {
+                        all_matched = false;
+                        break;
+                    }
+                }
+                OpenBlockType::Footnote(_) => {
+                    let (col, _, _) = line.peek_nonspace_col();
+                    if line.is_blank() || col - line.col_offset >= 4 {
+                        line.skip_indent(4);
                         matched = i + 1;
                     } else {
                         all_matched = false;
@@ -358,12 +372,20 @@ impl<'a> BlockParser<'a> {
                         self.mark_blank_on_list_items();
                         return;
                     }
-                    let (_, ro, _) = line.peek_nonspace_col();
+                    let (col, ro, first) = line.peek_nonspace_col();
                     let rest = if ro >= line.raw.len() {
                         ""
                     } else {
                         &line.raw[ro..]
                     };
+                    if first == b'['
+                        && col - line.col_offset <= 3
+                        && self.footnote_marker(rest, tip_idx).is_some()
+                    {
+                        self.close_top_block();
+                        self.open_new_blocks(line);
+                        return;
+                    }
                     if let OpenBlockType::Table(td) = &mut self.open[tip_idx].block_type {
                         let num_cols = td.alignments.len();
                         append_table_row(rest, num_cols, &mut td.rows);
@@ -386,6 +408,14 @@ impl<'a> BlockParser<'a> {
                     } else {
                         &line.raw[ns_off..]
                     };
+                    if ns_byte == b'['
+                        && indent <= 3
+                        && self.footnote_marker(rest, tip_idx).is_some()
+                    {
+                        self.close_top_block();
+                        self.open_new_blocks(line);
+                        return;
+                    }
 
                     if self.enable_tables
                         && !self.open[tip_idx].content_has_newline
@@ -548,7 +578,8 @@ impl<'a> BlockParser<'a> {
             }
         }
 
-        if !all_matched && !line.is_blank() {
+        if !all_matched && !line.is_blank() && !self.open_footnote.is_some_and(|idx| idx >= matched)
+        {
             let tip_idx = self.open.len() - 1;
             if matches!(self.open[tip_idx].block_type, OpenBlockType::Paragraph) {
                 let (rc, ro, rb) = line.peek_nonspace_col();
@@ -565,6 +596,7 @@ impl<'a> BlockParser<'a> {
                 // scans.
                 let can_start_new = indent <= 3
                     && (rb == b'>'
+                        || (rb == b'[' && self.footnote_marker(rest, matched).is_some())
                         || (LEAF_START_BYTE[rb as usize]
                             && (is_thematic_break(rest)
                                 || parse_atx_heading(rest, self.permissive_atx_headers)
@@ -630,7 +662,9 @@ impl<'a> BlockParser<'a> {
 
             if first_byte == 0 && ns_off >= line.raw.len() {
                 if let Some(idx) = self.last_list_item_idx {
-                    self.open[idx].had_blank_in_item = true;
+                    if !self.open_footnote.is_some_and(|note| note > idx) {
+                        self.open[idx].had_blank_in_item = true;
+                    }
                 } else {
                     let parent = self.open.last_mut().unwrap();
                     if parent
@@ -668,6 +702,18 @@ impl<'a> BlockParser<'a> {
             }
 
             if indent <= 3 {
+                let rest = &line.raw[ns_off..];
+                if first_byte == b'['
+                    && let Some((label, end)) = self.footnote_marker(rest, self.open.len())
+                {
+                    line.advance_to_nonspace();
+                    line.advance_columns(end);
+                    line.skip_indent(1);
+                    self.open_footnote = Some(self.open.len());
+                    self.open
+                        .push(OpenBlock::new(OpenBlockType::Footnote(label.into())));
+                    continue;
+                }
                 // Every leaf-block construct is identified by its first byte.
                 // One table lookup skips the whole probe chain (thematic break,
                 // list marker, ATX heading, fence, HTML block) for ordinary
@@ -677,12 +723,6 @@ impl<'a> BlockParser<'a> {
                     self.push_paragraph_line(line);
                     return;
                 }
-                let rest = if ns_off >= line.raw.len() {
-                    ""
-                } else {
-                    &line.raw[ns_off..]
-                };
-
                 if matches!(first_byte, b'-' | b'*' | b'+' | b'0'..=b'9') {
                     if matches!(first_byte, b'-' | b'*') && is_thematic_break(rest) {
                         let parent = self.open.last_mut().unwrap();
@@ -785,6 +825,15 @@ impl<'a> BlockParser<'a> {
         }
     }
 
+    fn footnote_marker<'s>(&self, text: &'s str, depth: usize) -> Option<(&'s str, usize)> {
+        if !self.enable_footnotes || self.open_footnote.is_some() || depth >= self.max_nesting_depth
+        {
+            return None;
+        }
+        let (label, end) = crate::footnotes::label(text)?;
+        (text.as_bytes().get(end) == Some(&b':')).then_some((label, end + 1))
+    }
+
     /// Open an MDX ESM or flow block for this line if it starts one.
     #[cold]
     fn try_open_mdx(
@@ -879,6 +928,13 @@ impl<'a> BlockParser<'a> {
             OpenBlockType::BlockQuote => Some(Block::BlockQuote {
                 children: block.children,
             }),
+            OpenBlockType::Footnote(label) => {
+                self.footnotes.push(Block::FootnoteDefinition {
+                    label,
+                    children: block.children,
+                });
+                None
+            }
             OpenBlockType::ListItem { .. } => {
                 let had_blank = block.had_blank_in_item;
                 let kind = block.list_kind.unwrap_or(ListKind::Bullet(b'-'));
